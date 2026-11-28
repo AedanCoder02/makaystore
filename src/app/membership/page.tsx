@@ -705,8 +705,8 @@ export default function MembershipPage() {
                 const tags      = ev.tags ? ev.tags.split(',').map(s => s.trim()).filter(Boolean) : [];
                 return (
                   <article key={ev.id} className="mem-event-card" style={{ borderRadius: 20, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                    <div className="mem-event-image-wrap" style={{ position: 'relative', height: 200, background: 'linear-gradient(135deg,var(--makay-sand-cream),var(--makay-peachy-rose))' }}>
-                      {ev.image_url && <img className="mem-event-image" src={ev.image_url} alt={ev.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />}
+                    <div className="mem-event-image-wrap" style={{ position: 'relative', minHeight: ev.image_url ? undefined : 200, background: 'linear-gradient(135deg,var(--makay-sand-cream),var(--makay-peachy-rose))' }}>
+                      {ev.image_url && <img className="mem-event-image" src={ev.image_url} alt={ev.title} style={{ width: '100%', height: 'auto', display: 'block' }} onError={e => { const img = e.target as HTMLImageElement; img.style.display = 'none'; if (img.parentElement) img.parentElement.style.minHeight = '200px'; }} />}
                       {!ev.image_url && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Calendar size={48} color="rgba(255,255,255,0.6)" /></div>}
                       <div style={{ position: 'absolute', top: '0.875rem', right: '0.875rem', background: 'rgba(28,22,17,0.85)', backdropFilter: 'blur(8px)', color: '#fff', padding: '0.3rem 0.75rem', borderRadius: '100px', fontFamily: 'var(--font-playfair-display)', fontSize: '0.95rem', fontWeight: 700 }}>
                         {Number(ev.price) === 0 ? t('free') : `$${Number(ev.price).toFixed(2)}`}
