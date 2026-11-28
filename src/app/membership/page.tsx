@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { animate, stagger } from 'animejs';
 import MembershipLeadForm from '@/components/membership/MembershipLeadForm';
+import EventPoster from '@/components/events/EventPoster';
 import '@/styles/membership.css';
 
 export const dynamic = 'force-dynamic';
@@ -705,14 +706,12 @@ export default function MembershipPage() {
                 const tags      = ev.tags ? ev.tags.split(',').map(s => s.trim()).filter(Boolean) : [];
                 return (
                   <article key={ev.id} className="mem-event-card" style={{ borderRadius: 20, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                    <div className="mem-event-image-wrap" style={{ position: 'relative', minHeight: ev.image_url ? undefined : 200, background: 'linear-gradient(135deg,var(--makay-sand-cream),var(--makay-peachy-rose))' }}>
-                      {ev.image_url && <img className="mem-event-image" src={ev.image_url} alt={ev.title} style={{ width: '100%', height: 'auto', display: 'block' }} onError={e => { const img = e.target as HTMLImageElement; img.style.display = 'none'; if (img.parentElement) img.parentElement.style.minHeight = '200px'; }} />}
-                      {!ev.image_url && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Calendar size={48} color="rgba(255,255,255,0.6)" /></div>}
+                    <EventPoster src={ev.image_url} alt={ev.title} className="mem-event-image" fallback={<Calendar size={48} color="rgba(255,255,255,0.6)" />}>
                       <div style={{ position: 'absolute', top: '0.875rem', right: '0.875rem', background: 'rgba(28,22,17,0.85)', backdropFilter: 'blur(8px)', color: '#fff', padding: '0.3rem 0.75rem', borderRadius: '100px', fontFamily: 'var(--font-playfair-display)', fontSize: '0.95rem', fontWeight: 700 }}>
                         {Number(ev.price) === 0 ? t('free') : `$${Number(ev.price).toFixed(2)}`}
                       </div>
                       {soldOut && <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-montserrat)', fontWeight: 700, color: '#fff', fontSize: '1rem', letterSpacing: '0.1em' }}>{t('soldOut')}</div>}
-                    </div>
+                    </EventPoster>
                     <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flex: 1, gap: '0.75rem' }}>
                       {tags.length > 0 && <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>{tags.map(tag => <span key={tag} className="mem-event-tag" style={{ padding: '0.15rem 0.55rem', background: 'rgba(212,165,116,0.12)', borderRadius: 100, fontFamily: 'var(--font-montserrat)', fontSize: '0.68rem', fontWeight: 600, color: 'var(--makay-peachy-rose)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{tag}</span>)}</div>}
                       <h3 style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '1.2rem', fontWeight: 700, color: '#fff', margin: 0, lineHeight: 1.2 }}>{ev.title}</h3>
