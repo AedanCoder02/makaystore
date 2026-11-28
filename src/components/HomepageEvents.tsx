@@ -78,7 +78,7 @@ export default function HomepageEvents() {
                     cursor: 'pointer',
                   }}>
                     {ev.image_url && (
-                      <img src={ev.image_url} alt={ev.title} style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }}
+                      <img src={ev.image_url} alt={ev.title} style={{ width: '100%', height: 'auto', display: 'block' }}
                         onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                     )}
                     {!ev.image_url && (
