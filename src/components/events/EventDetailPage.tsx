@@ -50,8 +50,8 @@ export default function EventDetailPage({ paramsPromise }: { paramsPromise: Prom
     if (lightbox === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightbox(null);
-      if (e.key === 'ArrowRight') setLightbox(i => (i === null ? i : (i + 1) % gallery.length));
-      if (e.key === 'ArrowLeft') setLightbox(i => (i === null ? i : (i - 1 + gallery.length) % gallery.length));
+      if (e.key === 'ArrowRight') setLightbox(i => (i === null || i < 0 ? i : (i + 1) % gallery.length));
+      if (e.key === 'ArrowLeft') setLightbox(i => (i === null || i < 0 ? i : (i - 1 + gallery.length) % gallery.length));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -112,9 +112,11 @@ export default function EventDetailPage({ paramsPromise }: { paramsPromise: Prom
 
   return (
     <main className="evd">
-      <section className="evd-hero" style={event.image_url ? { backgroundImage: `url("${event.image_url}")` } : undefined}>
+      <section className={event.image_url ? 'evd-hero evd-hero--poster' : 'evd-hero'}>
+        {event.image_url && <div className="evd-hero-bg" style={{ backgroundImage: `url("${event.image_url}")` }} />}
         <div className="evd-hero-shade" />
         <div className="evd-hero-inner">
+          <div className="evd-hero-text">
           <Link href="/events" className="evd-back"><ArrowLeft size={14} /> {t('back')}</Link>
           {tags.length > 0 && (
             <div className="evd-tags">{tags.map(tag => <span key={tag}>{tag}</span>)}</div>
@@ -123,12 +125,19 @@ export default function EventDetailPage({ paramsPromise }: { paramsPromise: Prom
           <div className="evd-meta">
             {event.event_date && (
               <span><Calendar size={15} />
-                {new Date(event.event_date).toLocaleString(locale === 'es' ? 'es-VE' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                {new Date(event.event_date).toLocaleString(locale === 'es' ? 'es-VE' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Caracas' })}
               </span>
             )}
             {event.location && <span><MapPin size={15} /> {event.location}</span>}
             <span className={soldOut ? 'evd-soldout' : 'evd-left'}><Users size={15} /> {soldOut ? t('soldOut') : t('spotsLeft', { count: remaining })}</span>
           </div>
+          </div>
+          {event.image_url && (
+            <button type="button" className="evd-hero-poster" onClick={() => setLightbox(-1)} aria-label={t('openPhoto', { n: 1 })}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={event.image_url} alt={event.title} />
+            </button>
+          )}
         </div>
       </section>
 
@@ -192,6 +201,14 @@ export default function EventDetailPage({ paramsPromise }: { paramsPromise: Prom
           )}
         </aside>
       </div>
+
+      {lightbox === -1 && (
+        <div className="evd-lightbox" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>
+          <button className="evd-lb-close" aria-label={t('close')} onClick={() => setLightbox(null)}><X size={22} /></button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={event.image_url} alt={event.title} onClick={e => e.stopPropagation()} />
+        </div>
+      )}
 
       {lightbox !== null && gallery[lightbox] && (
         <div className="evd-lightbox" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>

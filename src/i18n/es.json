@@ -1617,6 +1617,13 @@
     "errors": {
       "save": "No se pudo guardar el evento.",
       "delete": "No se pudo eliminar el evento."
+    },
+    "ai": {
+      "button": "Escribir con IA desde el flyer",
+      "writing": "Leyendo el flyer…",
+      "hint": "Completa el resumen y el texto de la página a partir de la portada guardada. Revisa, edita y luego Guarda.",
+      "confirmReplace": "¿Reemplazar el resumen y el texto actuales con el texto de IA del flyer?",
+      "error": "No se pudo generar el texto desde el flyer."
     }
   },
   "eventPage": {

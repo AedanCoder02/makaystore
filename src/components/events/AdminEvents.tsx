@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Plus, Edit3, Trash2, Users, Calendar, MapPin, Tag, Clock, Image as ImageIcon, Check, X, ExternalLink, Images, FileText } from 'lucide-react';
+import { Plus, Edit3, Trash2, Users, Calendar, MapPin, Tag, Clock, Image as ImageIcon, Check, X, ExternalLink, Images, FileText, Sparkles } from 'lucide-react';
 import AdminSidebar from '@/components/AdminSidebar';
 import '@/styles/events-admin.css';
 
@@ -57,7 +57,8 @@ function toPayload(d: Draft) {
   };
 }
 
-function EventForm({ data, onChange, onSave, onCancel, saveLabel, saving }: {
+function EventForm({ data, onChange, onSave, onCancel, saveLabel, saving, eventId }: {
+  eventId?: number;
   data: Draft;
   onChange: (patch: Draft) => void;
   onSave: () => void;
@@ -67,6 +68,30 @@ function EventForm({ data, onChange, onSave, onCancel, saveLabel, saving }: {
 }) {
   const t = useTranslations('eventsAdmin');
   const galleryUrls = (data.galleryText ?? '').split('\n').map(s => s.trim()).filter(Boolean);
+  const [writing, setWriting] = useState(false);
+  const [aiError, setAiError] = useState('');
+
+  // Reads the saved flyer with AI and fills the summary and page text; nothing is saved until Save.
+  const writeWithAi = async () => {
+    if (!eventId) return;
+    if ((data.description || data.content) && !confirm(t('ai.confirmReplace'))) return;
+    setWriting(true);
+    setAiError('');
+    try {
+      const res = await fetch(`/api/events/${eventId}/ai-copy`, { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || t('ai.error'));
+      onChange({
+        description: body.description || data.description,
+        content: body.content || data.content,
+        ...(!data.event_date && body.event_date ? { event_date: toLocalInput(body.event_date) } : {}),
+      });
+    } catch (e) {
+      setAiError(e instanceof Error ? e.message : t('ai.error'));
+    } finally {
+      setWriting(false);
+    }
+  };
 
   return (
     <div className="ae-form">
@@ -117,14 +142,24 @@ function EventForm({ data, onChange, onSave, onCancel, saveLabel, saving }: {
           <p className="ae-hint">{t('hints.drive')}</p>
         </div>
 
+        {eventId && data.image_url && (
+          <div className="ae-span ae-ai">
+            <button type="button" className="seller-btn-ghost" onClick={writeWithAi} disabled={writing}>
+              <Sparkles size={14} /> {writing ? t('ai.writing') : t('ai.button')}
+            </button>
+            <p className="ae-hint">{t('ai.hint')}</p>
+            {aiError && <p className="ae-hint" role="alert" style={{ color: '#dc2626' }}>{aiError}</p>}
+          </div>
+        )}
+
         <div className="ae-span">
           <label className="seller-label">{t('fields.summary')}</label>
-          <textarea className="seller-textarea" rows={2} placeholder={t('placeholders.summary')} value={data.description ?? ''} onChange={e => onChange({ description: e.target.value })} />
+          <textarea className="seller-textarea" rows={3} placeholder={t('placeholders.summary')} value={data.description ?? ''} onChange={e => onChange({ description: e.target.value })} />
         </div>
 
         <div className="ae-span">
           <label className="seller-label"><FileText size={12} /> {t('fields.content')}</label>
-          <textarea className="seller-textarea ae-content" rows={8} placeholder={t('placeholders.content')} value={data.content ?? ''} onChange={e => onChange({ content: e.target.value })} />
+          <textarea className="seller-textarea ae-content" rows={12} placeholder={t('placeholders.content')} value={data.content ?? ''} onChange={e => onChange({ content: e.target.value })} />
           <p className="ae-hint">{t('hints.content')}</p>
         </div>
 
@@ -370,6 +405,7 @@ export default function AdminEvents({ embedded = false }: { embedded?: boolean }
                 {editing === ev.id && (
                   <div className="ae-edit-panel">
                     <EventForm
+                      eventId={ev.id}
                       data={editForm}
                       onChange={patch => setEditForm(f => ({ ...f, ...patch }))}
                       onSave={saveEdit}

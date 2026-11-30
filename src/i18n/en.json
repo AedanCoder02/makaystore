@@ -1617,6 +1617,13 @@
     "errors": {
       "save": "Could not save the event.",
       "delete": "Could not delete the event."
+    },
+    "ai": {
+      "button": "Write with AI from the flyer",
+      "writing": "Reading the flyer…",
+      "hint": "Fills the summary and page text from the saved cover image. Review, edit, then Save.",
+      "confirmReplace": "Replace the current summary and page text with AI copy from the flyer?",
+      "error": "Could not write copy from the flyer."
     }
   },
   "eventPage": {
