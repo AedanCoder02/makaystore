@@ -287,6 +287,11 @@
   font-family: var(--font-montserrat), 'Montserrat', sans-serif;
 }
 
+.summary-row--discount {
+  color: #2E7D5B;
+  font-weight: 600;
+}
+
 .summary-row.total {
   border-top: 2px solid rgba(212, 165, 116, 0.2);
   border-bottom: none;

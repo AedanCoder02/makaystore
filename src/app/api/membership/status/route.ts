@@ -1,7 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import { ensureMembershipSchema, isMembershipActive, isPaidTier } from '@/lib/membership';
+import { ensureMembershipSchema, getMemberDiscountPercent, isMembershipActive, isPaidTier } from '@/lib/membership';
 
 export async function GET() {
   const { userId } = await auth();
@@ -19,7 +19,7 @@ export async function GET() {
   if (!profile) {
     return NextResponse.json({
       tier: 'free', active: false, expired: false, duration: null,
-      started_at: null, expires_at: null, days_remaining: null, expiry_warning: false,
+      started_at: null, expires_at: null, days_remaining: null, expiry_warning: false, discount_percent: 0,
     });
   }
 
@@ -43,5 +43,6 @@ export async function GET() {
     expires_at: expiresAt ? expiresAt.toISOString() : null,
     days_remaining: daysRemaining,
     expiry_warning: active && daysRemaining !== null && daysRemaining <= 14,
+    discount_percent: active ? await getMemberDiscountPercent(userId) : 0,
   });
 }

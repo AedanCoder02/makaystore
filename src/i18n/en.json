@@ -149,6 +149,7 @@
     },
     "subtotal": "Subtotal",
     "shippingCost": "Shipping",
+    "memberDiscount": "Member discount ({pct}%)",
     "total": "Total",
     "qty": "Qty",
     "pay": {
