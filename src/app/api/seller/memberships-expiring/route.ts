@@ -2,6 +2,7 @@ import { requireAccess } from '@/lib/apiAuth';
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { ensureMembershipSchema } from '@/lib/membership';
 
 export async function GET() {
   const gate = await requireAccess('staff');
@@ -9,6 +10,7 @@ export async function GET() {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
+  await ensureMembershipSchema();
   const rows = await sql`
     SELECT
       clerk_id,

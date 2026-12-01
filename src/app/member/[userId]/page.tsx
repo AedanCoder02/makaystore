@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import sql from '@/lib/db';
 import MemberCard from '@/components/profile/MemberCard';
+import { ensureMembershipSchema, isMembershipActive } from '@/lib/membership';
 
 export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;
@@ -39,6 +40,7 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
   let membershipDuration: string | null = null;
 
   try {
+    await ensureMembershipSchema();
     const rows = await sql`
       SELECT membership_tier, membership_expires_at, membership_started_at, membership_duration
       FROM user_profiles WHERE clerk_id = ${userId}
@@ -51,9 +53,7 @@ export default async function MemberPage({ params }: { params: Promise<{ userId:
     }
   } catch {}
 
-  const isActive = membershipTier !== 'free' && membershipTier !== 'member'
-    ? (membershipExpiresAt ? new Date(membershipExpiresAt) > new Date() : true)
-    : false;
+  const isActive = isMembershipActive(membershipTier, membershipExpiresAt);
 
   return (
     <MemberCard

@@ -2,6 +2,8 @@ import { requireAccess } from '@/lib/apiAuth';
 import { auth } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { activateMembership } from '@/lib/membership';
+import { MEMBERSHIP_DURATION_MONTHS } from '@/lib/pricing';
 
 // Membership tier definitions (single source of truth)
 export const MEMBERSHIP_TIERS = [
@@ -42,7 +44,8 @@ export async function POST(req: NextRequest) {
 
   await ensureTable();
 
-  const { tier, customer_id, customer_email, customer_name, payment_method, notes, price } = await req.json();
+  const { tier, customer_id, customer_email, customer_name, payment_method, notes, price, duration } = await req.json();
+  const durationKey = typeof duration === 'string' && MEMBERSHIP_DURATION_MONTHS[duration] ? duration : 'anual';
 
   const tierDef = MEMBERSHIP_TIERS.find(t => t.key === tier);
   if (!tierDef) return NextResponse.json({ error: 'Invalid tier' }, { status: 400 });
@@ -57,13 +60,10 @@ export async function POST(req: NextRequest) {
     RETURNING *
   `;
 
-  // Upgrade the customer's tier if they have a profile
+  // Activate the customer's membership for the sold period (one year unless a duration is sent).
   if (customer_id) {
-    await sql`
-      INSERT INTO user_profiles (clerk_id, membership_tier)
-      VALUES (${customer_id}, ${tier})
-      ON CONFLICT (clerk_id) DO UPDATE SET membership_tier = ${tier}, updated_at = NOW()
-    `.catch(() => {});
+    await activateMembership(customer_id, tier, durationKey)
+      .catch(e => console.error('[memberships POST] activation failed', customer_id, e));
   }
 
   return NextResponse.json(sale[0], { status: 201 });
