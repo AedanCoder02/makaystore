@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Calendar, MapPin, Ticket, ArrowRight } from 'lucide-react';
+import { useSiteContent } from '@/components/providers/SiteContentProvider';
+import EventPoster from '@/components/events/EventPoster';
 
 const BG = 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_020223_13228ad3-42dc-44fe-88f5-9624ff49e7b9.png';
 
@@ -16,19 +18,15 @@ interface Event {
 export default function HomepageEvents() {
   const t = useTranslations('homepage.events');
   const [events, setEvents] = useState<Event[]>([]);
-  const [themeData, setThemeData] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    fetch('/api/theme').then(r => r.ok ? r.json() : {}).then(setThemeData).catch(() => {});
-  }, []);
+  const { text, get } = useSiteContent();
 
   useEffect(() => {
     fetch('/api/events').then(r => r.ok ? r.json() : []).then(d => setEvents(Array.isArray(d) ? d.slice(0, 3) : [])).catch(() => {});
   }, []);
 
-  const bgImage = themeData['page:events:content:bg_image'] || BG;
-  const heading  = themeData['page:events:content:heading']  || t('title');
-  const tagLabel = themeData['page:events:content:tag_label'] || t('sectionTag');
+  const bgImage = get('page:events:content:bg_image') || BG;
+  const heading  = text('page:events:content:heading', t('title'));
+  const tagLabel = text('page:events:content:tag_label', t('sectionTag'));
 
   return (
     <section style={{ position: 'relative', overflow: 'hidden' }}>
@@ -73,23 +71,15 @@ export default function HomepageEvents() {
             {events.map(ev => {
               const soldOut = ev.tickets_sold >= ev.capacity;
               return (
-                <Link key={ev.id} href={`/events/${ev.id}`} style={{ textDecoration: 'none' }}>
+                <Link key={ev.id} href={`/events/${ev.id}`} style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
                   <article style={{
                     background: 'rgba(255,255,255,0.07)', backdropFilter: 'blur(12px)',
                     border: '1px solid rgba(255,255,255,0.12)', borderRadius: 16, overflow: 'hidden',
                     transition: 'border-color 0.2s, transform 0.2s',
-                    cursor: 'pointer',
+                    cursor: 'pointer', height: '100%', display: 'flex', flexDirection: 'column',
                   }}>
-                    {ev.image_url && (
-                      <img src={ev.image_url} alt={ev.title} style={{ width: '100%', height: 160, objectFit: 'cover', display: 'block' }}
-                        onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                    )}
-                    {!ev.image_url && (
-                      <div style={{ height: 100, background: 'rgba(212,165,116,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Calendar size={32} style={{ color: 'var(--makay-peachy-rose)' }} />
-                      </div>
-                    )}
-                    <div style={{ padding: '1.25rem' }}>
+                    <EventPoster src={ev.image_url} alt={ev.title} fallback={<Calendar size={32} style={{ color: 'var(--makay-peachy-rose)' }} />} />
+                    <div style={{ padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <h3 style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '1.05rem', fontWeight: 700, color: '#fff', margin: '0 0 0.5rem' }}>{ev.title}</h3>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', marginBottom: '1rem' }}>
                         {ev.event_date && (
@@ -104,7 +94,7 @@ export default function HomepageEvents() {
                           </span>
                         )}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' }}>
                         <span style={{ fontFamily: 'var(--font-playfair-display)', fontWeight: 700, fontSize: '1.1rem', color: 'var(--makay-peachy-rose)' }}>
                           {Number(ev.price) === 0 ? t('free') : `$${Number(ev.price).toFixed(2)}`}
                         </span>
