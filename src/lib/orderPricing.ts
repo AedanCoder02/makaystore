@@ -23,6 +23,9 @@ export interface PricedItem {
 export interface PricedCart {
   items: PricedItem[];
   subtotal: number;
+  /** Member discount in dollars, already taken off `total`. */
+  discount: number;
+  discountPercent: number;
   shippingCost: number;
   total: number;
 }
@@ -37,7 +40,7 @@ interface Variant { id?: string | number; price?: number | string }
  * duration table. Throws PricingError for unknown, inactive or out-of-scope
  * products and invalid quantities.
  */
-export async function priceCart(items: IncomingItem[], shippingMethod: string): Promise<PricedCart> {
+export async function priceCart(items: IncomingItem[], shippingMethod: string, discountPercent = 0): Promise<PricedCart> {
   if (items.length === 0 || items.length > 50) throw new PricingError('Carrito inválido');
 
   const allIds = [...new Set(items.map(i => String(i.productId ?? '')))].filter(Boolean);
@@ -117,5 +120,21 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string): 
 
   const subtotal = roundMoney(priced.reduce((s, i) => s + i.price * i.quantity, 0));
   const shippingCost = getShippingCost(shippingMethod);
-  return { items: priced, subtotal, shippingCost, total: roundMoney(subtotal + shippingCost) };
+  const discount = roundMoney(memberDiscount(priced, discountPercent));
+  return {
+    items: priced, subtotal, discount, discountPercent: discount > 0 ? discountPercent : 0,
+    shippingCost, total: roundMoney(subtotal - discount + shippingCost),
+  };
+}
+
+/** Member discount applies to store products only, not memberships or event tickets. */
+export function memberDiscount(
+  items: Array<{ productId: string; price: number; quantity: number }>,
+  discountPercent: number,
+): number {
+  if (!(discountPercent > 0)) return 0;
+  const eligible = items
+    .filter(i => !i.productId.startsWith('membership-') && parseEventProductId(i.productId) === null)
+    .reduce((s, i) => s + i.price * i.quantity, 0);
+  return eligible * discountPercent / 100;
 }

@@ -90,3 +90,28 @@ export function membershipFromItems(
   }
   return best;
 }
+
+/** Member discount when no admin setting applies. */
+export const DEFAULT_MEMBER_DISCOUNT_PERCENT = 10;
+
+/**
+ * Store discount (percent) for a client: 0 unless their paid membership is active.
+ * The admin's per-client override wins, then the tier rate from membership_tier_config,
+ * then DEFAULT_MEMBER_DISCOUNT_PERCENT.
+ */
+export async function getMemberDiscountPercent(clerkId: string | null | undefined): Promise<number> {
+  if (!clerkId) return 0;
+  await ensureMembershipSchema();
+  const rows = await sql`
+    SELECT up.membership_tier, up.membership_expires_at, up.discount_override, mtc.discount_percent
+    FROM user_profiles up
+    LEFT JOIN membership_tier_config mtc ON mtc.tier = up.membership_tier
+    WHERE up.clerk_id = ${clerkId}
+    LIMIT 1
+  `;
+  const p = rows[0];
+  if (!p || !isMembershipActive(p.membership_tier as string, p.membership_expires_at as Date | null)) return 0;
+  const raw = p.discount_override ?? p.discount_percent ?? DEFAULT_MEMBER_DISCOUNT_PERCENT;
+  const pct = Number(raw);
+  return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+}

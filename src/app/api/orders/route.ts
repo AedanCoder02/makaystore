@@ -6,6 +6,7 @@ import {
   parseJsonArray, type CheckoutMethod,
 } from '@/lib/payments';
 import { STORE_LOCATION } from '@/lib/location';
+import { getMemberDiscountPercent } from '@/lib/membership';
 import { priceCart, PricingError, type IncomingItem, type PricedCart } from '@/lib/orderPricing';
 
 // GET — customer's own orders
@@ -64,7 +65,9 @@ export async function POST(req: NextRequest) {
   // ── Recompute the cart from the database; never trust client prices ──
   let cart: PricedCart;
   try {
-    cart = await priceCart(items as IncomingItem[], String(shipping_method ?? 'standard'));
+    // Member discount only for a signed-in client whose paid membership is already active.
+    const discountPercent = await getMemberDiscountPercent(userId);
+    cart = await priceCart(items as IncomingItem[], String(shipping_method ?? 'standard'), discountPercent);
   } catch (e) {
     if (e instanceof PricingError) return NextResponse.json({ error: e.message }, { status: 400 });
     throw e;
@@ -148,12 +151,12 @@ export async function POST(req: NextRequest) {
 
     return tx`
       INSERT INTO orders
-        (id, customer_id, customer_email, items, subtotal, shipping_cost, total,
+        (id, customer_id, customer_email, items, subtotal, discount, shipping_cost, total,
          shipping_address, shipping_method, payment_id, payment_methods, status,
          payment_status, locale, location)
       VALUES
         (${id}, ${userId ?? null}, ${customer_email ?? null},
-         ${JSON.stringify(cart.items)}, ${cart.subtotal}, ${cart.shippingCost}, ${cart.total},
+         ${JSON.stringify(cart.items)}, ${cart.subtotal}, ${cart.discount}, ${cart.shippingCost}, ${cart.total},
          ${JSON.stringify(shipping_address ?? {})}, ${shipping_method ?? 'standard'},
          ${null}, ${JSON.stringify(storedPayments)}, 'pending',
          ${paymentStatus}, ${locale}, ${STORE_LOCATION})
