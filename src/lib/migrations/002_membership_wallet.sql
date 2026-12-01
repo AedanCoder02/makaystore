@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS membership_tier_config (
 
 INSERT INTO membership_tier_config (tier, discount_percent, label, color, description) VALUES
   ('free',   0,  'Explorer', '#A89080', 'Default for all new members'),
-  ('bronze', 10, 'Bronze',   '#CD7F32', 'Entry-level paid membership'),
+  ('bronze', 5,  'Bronze',   '#CD7F32', 'Entry-level paid membership'),
   ('silver', 10, 'Silver',   '#A8A9AD', 'Mid-tier membership'),
-  ('gold',   10, 'Gold',     '#D4AF37', 'Premium membership'),
-  ('vip',    10, 'VIP',      '#D4A574', 'Exclusive invite-only tier')
+  ('gold',   15, 'Gold',     '#D4AF37', 'Premium membership'),
+  ('vip',    0,  'VIP',      '#D4A574', 'Exclusive invite-only tier')
 ON CONFLICT (tier) DO NOTHING;
 
 -- per-user discount override and points balance
