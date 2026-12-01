@@ -6,11 +6,11 @@ import { parseExtraction, flyerTimestamp, flyerContent } from '@/lib/flyerSync';
 describe('parseExtraction', () => {
   it('keeps valid fields', () => {
     const f = parseExtraction({
-      title: 'Sunset Session', description: 'Ven.', event_date: '2026-12-05',
+      title: 'Sunset Session', description: 'Ven.', details: 'Música en vivo.', event_date: '2026-12-05',
       start_time: '9:30', event_time: '9:30 AM - 6:00 PM', price: '25$', capacity: 200, prizes: null,
     });
     expect(f).toEqual({
-      title: 'Sunset Session', description: 'Ven.', event_date: '2026-12-05', start_time: '09:30',
+      title: 'Sunset Session', description: 'Ven.', details: 'Música en vivo.', event_date: '2026-12-05', start_time: '09:30',
       event_time: '9:30 AM - 6:00 PM', price: 25, capacity: 200, prizes: null,
     });
   });
@@ -23,6 +23,7 @@ describe('parseExtraction', () => {
     expect(f.capacity).toBeNull();
     expect(f.prizes).toBeNull();
     expect(f.description).toBe('');
+    expect(f.details).toBe('');
   });
 
   it('rejects a flyer without a title', () => {
@@ -45,7 +46,11 @@ describe('flyerTimestamp', () => {
 
 describe('flyerContent', () => {
   it('lists the printed schedule and prizes', () => {
-    expect(flyerContent({ event_time: '12 PM - 8 PM', prizes: 'Botella' })).toBe('Horario: 12 PM - 8 PM\n\nPremios: Botella');
-    expect(flyerContent({ event_time: null, prizes: null })).toBe('');
+    expect(flyerContent({ details: '', event_time: '12 PM - 8 PM', prizes: 'Botella' })).toBe('Horario: 12 PM - 8 PM\n\nPremios: Botella');
+    expect(flyerContent({ details: '', event_time: null, prizes: null })).toBe('');
+  });
+  it('puts the written details first and skips extras they already mention', () => {
+    expect(flyerContent({ details: 'Cena de tres tiempos.\n\nDesde las 8 PM.', event_time: '8 PM', prizes: 'Sorteos' }))
+      .toBe('Cena de tres tiempos.\n\nDesde las 8 PM.\n\nPremios: Sorteos');
   });
 });

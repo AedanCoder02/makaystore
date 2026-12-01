@@ -21,6 +21,7 @@ const DEFAULT_START = '12:00';
 export interface ExtractedFlyer {
   title: string;
   description: string;
+  details: string;
   event_date: string | null; // YYYY-MM-DD
   start_time: string | null; // HH:MM, 24 h
   event_time: string | null; // as printed, e.g. "12:00 PM - 8:00 PM"
@@ -29,12 +30,14 @@ export interface ExtractedFlyer {
   prizes: string | null;
 }
 
-const EXTRACTION_PROMPT = `You are writing event copy for Makay Beach Club, a beach club at Playa Guacuco on Isla de Margarita, Venezuela. Read the attached flyer image and respond with ONLY a JSON object (no markdown fences, no commentary) with these exact fields:
+function extractionPrompt(today: string): string {
+  return `You are the copywriter for Makay Beach Club, a beach club at Playa Guacuco on Isla de Margarita, Venezuela. Read the attached event flyer and write the copy for the event's web page. Today is ${today}. Respond with ONLY a JSON object (no markdown fences, no commentary) with these exact fields:
 
 {
   "title": "short event name, 2-6 words, from the flyer",
-  "description": "2-3 short sentences in Spanish, written with real marketing psychology (urgency, social proof, or exclusivity, whichever fits the flyer's actual content; don't fabricate promotions or guest lists that aren't on the flyer), punchy and quick to read since the real call-to-action is a button below it",
-  "event_date": "YYYY-MM-DD if a specific date is shown on the flyer, otherwise null",
+  "description": "the page's opening paragraph in Spanish: 2-3 vivid sentences (about 40-60 words) that make someone want to be there. Use the flyer's real details (theme, food, music, show, cause). Use marketing psychology (urgency, exclusivity or social proof) only where the flyer supports it; never invent promotions, guests or prices",
+  "details": "the body of the page in Spanish, 120-220 words, as short paragraphs separated by a blank line. Cover what the experience is and how the night or day unfolds, then everything listed on the flyer (menu courses and dishes, program, show, raffles, dress code, what's included) using one item per line where the flyer lists items, then the date and time, and close with one short sentence inviting them to reserve. Only describe what the flyer shows or clearly implies about this kind of event at a beach club; no made-up names, prices or guests",
+  "event_date": "YYYY-MM-DD if a day and month are shown. If the flyer shows no year, use the next occurrence of that day and month on or after today. Otherwise null",
   "start_time": "the start time in 24-hour HH:MM if shown on the flyer, otherwise null",
   "event_time": "the time or time range shown on the flyer as plain text (e.g. '12:00 PM - 8:00 PM'), otherwise null",
   "price": "a number if a price/cover charge is shown, otherwise null",
@@ -42,7 +45,8 @@ const EXTRACTION_PROMPT = `You are writing event copy for Makay Beach Club, a be
   "prizes": "a short line describing any prizes/contest rewards shown on the flyer, otherwise null"
 }
 
-Only extract what's actually visible on the flyer. Never invent a date, time, price, capacity, or prize that isn't shown; use null instead.`;
+Never invent a date, time, price, capacity or prize that isn't shown; use null instead.`;
+}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -67,6 +71,7 @@ export function parseExtraction(raw: unknown): ExtractedFlyer {
   return {
     title: title.slice(0, 200),
     description: str(o.description) ?? '',
+    details: str(o.details) ?? '',
     event_date: date && DATE.test(date) ? date : null,
     start_time: start && TIME.test(start) ? start.padStart(5, '0') : null,
     event_time: str(o.event_time),
@@ -82,11 +87,14 @@ export function flyerTimestamp(date: string | null, startTime: string | null): s
   return `${date}T${startTime ?? DEFAULT_START}:00${VENEZUELA_OFFSET}`;
 }
 
-/** Extra details for the event page: printed time range and prizes. */
-export function flyerContent(f: Pick<ExtractedFlyer, 'event_time' | 'prizes'>): string {
-  return [f.event_time && `Horario: ${f.event_time}`, f.prizes && `Premios: ${f.prizes}`]
-    .filter(Boolean)
-    .join('\n\n');
+/** Body of the event page: the written details, then printed time range and prizes when the details don't already say them. */
+export function flyerContent(f: Pick<ExtractedFlyer, 'details' | 'event_time' | 'prizes'>): string {
+  const body = f.details.trim();
+  const extras = [
+    f.event_time && !body.includes(f.event_time) && `Horario: ${f.event_time}`,
+    f.prizes && !body.includes(f.prizes) && `Premios: ${f.prizes}`,
+  ].filter(Boolean);
+  return [body, ...extras].filter(Boolean).join('\n\n');
 }
 
 interface DriveFile { id: string; name: string; mimeType: string }
@@ -106,14 +114,14 @@ async function listDriveImages(): Promise<DriveFile[]> {
   return data.files ?? [];
 }
 
-async function downloadDriveImage(fileId: string): Promise<{ base64: string; mimeType: string }> {
+export async function downloadDriveImage(fileId: string): Promise<{ base64: string; mimeType: string }> {
   const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=${driveKey()}`);
   if (!res.ok) throw new Error(`Drive download failed for ${fileId}: ${res.status}`);
   const mimeType = res.headers.get('content-type') ?? 'image/jpeg';
   return { base64: Buffer.from(await res.arrayBuffer()).toString('base64'), mimeType };
 }
 
-async function extractFlyerData(base64: string, mimeType: string): Promise<ExtractedFlyer> {
+export async function extractFlyerData(base64: string, mimeType: string): Promise<ExtractedFlyer> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not set');
   const res = await fetch(
@@ -122,7 +130,7 @@ async function extractFlyerData(base64: string, mimeType: string): Promise<Extra
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: EXTRACTION_PROMPT }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+        contents: [{ parts: [{ text: extractionPrompt(new Date().toISOString().slice(0, 10)) }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
         generationConfig: { responseMimeType: 'application/json' },
       }),
     },
