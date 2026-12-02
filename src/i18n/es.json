@@ -2400,5 +2400,22 @@
     "max10Mb": "Máximo 10 MB",
     "change": "Cambiar",
     "uploadImage": "Subir imagen"
+  },
+  "chatbot": {
+    "title": "Habla con Makay",
+    "status": "En línea",
+    "greeting": "¡Hola! Te ayudo a elegir tu membresía, ver eventos, reservar en la playa o completar tu compra. ¿Qué buscas?",
+    "placeholder": "Escribe tu pregunta…",
+    "send": "Enviar",
+    "open": "Abrir chat",
+    "close": "Cerrar chat",
+    "newChat": "Nuevo chat",
+    "typing": "Escribiendo",
+    "error": "Algo salió mal. Intenta de nuevo.",
+    "tooMany": "Demasiados mensajes. Espera un minuto e intenta de nuevo.",
+    "suggestMembership": "¿Qué membresía me conviene?",
+    "suggestEvents": "¿Qué eventos vienen?",
+    "suggestReserve": "Quiero reservar un tipi",
+    "suggestPay": "¿Cómo puedo pagar?"
   }
 }
