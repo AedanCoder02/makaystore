@@ -2,6 +2,7 @@ import sql from '@/lib/db';
 import { sendMembershipWelcomeEmail, sendMembershipContractEmail } from '@/lib/email';
 import { ensurePaymentSchema, type PaymentStatus } from '@/lib/payments';
 import { ensureEventsSchema, parseEventProductId } from '@/lib/events';
+import { activateMembership, ensureMembershipSchema, membershipFromItems } from '@/lib/membership';
 
 const TIER_THRESHOLDS = [
   { tier: 'vip',    min: 1500 },
@@ -13,6 +14,13 @@ const TIER_THRESHOLDS = [
 
 async function updateMembershipTier(userId: string) {
   try {
+    // A purchased membership (it has an expiry date) is never changed by lifetime spend.
+    await ensureMembershipSchema();
+    const purchased = await sql`
+      SELECT 1 FROM user_profiles WHERE clerk_id = ${userId} AND membership_expires_at IS NOT NULL
+    `;
+    if (purchased.length) return;
+
     // Only settled orders count. Legacy rows (payment_status NULL) predate payment tracking and keep counting.
     const result = await sql`
       SELECT COALESCE(SUM(total), 0)::numeric AS lifetime_spend
@@ -91,37 +99,18 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     // non-fatal
   }
 
-  // Check if any item is a membership product and upgrade directly
-  const tierPriority: Record<string, number> = { free: 0, bronze: 1, silver: 2, gold: 3, vip: 4 };
-  let highestTier = '';
-  let membershipDuration = 'anual';
-  for (const item of items as Array<{ productId?: string; duration?: string }>) {
-    const pid = String(item.productId ?? '');
-    if (pid.startsWith('membership-')) {
-      const fromId = pid.replace('membership-', '');
-      if (tierPriority[fromId] !== undefined && (tierPriority[fromId] ?? 0) > (tierPriority[highestTier] ?? -1)) {
-        highestTier = fromId;
-        if (item.duration) membershipDuration = item.duration;
-      }
-    }
+  // Membership products activate (or extend) the membership for the bought duration.
+  const bought = membershipFromItems(items as Array<{ productId?: unknown; duration?: unknown }>);
+  if (!bought) return;
+  const highestTier = bought.tier;
+  const membershipDuration = bought.duration;
+  let expiresAt: Date;
+  try {
+    expiresAt = await activateMembership(userId, highestTier, membershipDuration);
+  } catch (e) {
+    console.error('[fulfillOrder] membership activation failed', id, e);
+    return;
   }
-  if (!highestTier) return;
-
-  const durationMonths: Record<string, number> = { trimestral: 3, semestral: 6, anual: 12 };
-  const months = durationMonths[membershipDuration] ?? 12;
-  const expiresAt = new Date();
-  expiresAt.setMonth(expiresAt.getMonth() + months);
-
-  await sql`
-    INSERT INTO user_profiles (clerk_id, membership_tier, membership_started_at, membership_expires_at, membership_duration)
-    VALUES (${userId}, ${highestTier}, NOW(), ${expiresAt.toISOString()}, ${membershipDuration})
-    ON CONFLICT (clerk_id) DO UPDATE SET
-      membership_tier = ${highestTier},
-      membership_started_at = NOW(),
-      membership_expires_at = ${expiresAt.toISOString()},
-      membership_duration = ${membershipDuration},
-      updated_at = NOW()
-  `.catch(() => {});
 
   if (customerEmail) {
     const emailData = {

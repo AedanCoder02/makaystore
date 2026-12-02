@@ -3,6 +3,15 @@ import { auth } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { getPanelLocation } from '@/lib/location.server';
+import { activateMembership, membershipFromItems } from '@/lib/membership';
+
+/** In-person membership sales (paid or gifted) activate the client's membership right away. */
+async function activateSoldMembership(clientId: string, items: Array<{ id?: unknown; duration?: unknown }>) {
+  const bought = membershipFromItems(items);
+  if (!bought) return;
+  await activateMembership(clientId, bought.tier, bought.duration)
+    .catch(e => console.error('[seller/orders] membership activation failed', clientId, e));
+}
 
 interface PaymentEntry {
   method: string;
@@ -56,6 +65,7 @@ export async function POST(req: NextRequest) {
       )
       RETURNING *
     `;
+    await activateSoldMembership(client_id, items);
     return NextResponse.json(row[0]);
   }
 
@@ -123,6 +133,8 @@ export async function POST(req: NextRequest) {
     console.error('[seller/orders POST insert]', msg);
     return NextResponse.json({ error: msg }, { status: 500 });
   }
+
+  await activateSoldMembership(client_id, items);
 
   // Log sale to activities so supervisor sees it in real-time feed
   const itemsDesc = (items as { title: string; quantity?: number }[])

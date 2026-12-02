@@ -1,0 +1,117 @@
+import sql from '@/lib/db';
+import { MEMBERSHIP_DURATION_MONTHS } from '@/lib/pricing';
+
+/** Tiers that count as a membership (free/member are the default, non-member states). */
+export const PAID_TIERS = ['bronze', 'silver', 'gold', 'vip'] as const;
+export const TIER_RANK: Record<string, number> = { free: 0, member: 0, bronze: 1, silver: 2, gold: 3, vip: 4 };
+
+export function isPaidTier(tier: string | null | undefined): boolean {
+  return !!tier && (PAID_TIERS as readonly string[]).includes(tier);
+}
+
+/**
+ * A membership is active when the tier is a paid tier and it has not expired.
+ * Tiers without an expiry date (set by an admin or by lifetime spend) stay active.
+ */
+export function isMembershipActive(tier: string | null | undefined, expiresAt: Date | string | null | undefined): boolean {
+  if (!isPaidTier(tier)) return false;
+  if (!expiresAt) return true;
+  return new Date(expiresAt).getTime() > Date.now();
+}
+
+/** Tier that grants benefits right now: the stored tier when active, otherwise 'free'. */
+export function effectiveTier(tier: string | null | undefined, expiresAt: Date | string | null | undefined): string {
+  return isMembershipActive(tier, expiresAt) ? (tier as string) : 'free';
+}
+
+let schemaReady: Promise<void> | null = null;
+/** The membership period columns were added by hand in production; make sure they exist everywhere. */
+export function ensureMembershipSchema(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_started_at TIMESTAMPTZ`;
+      await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_expires_at TIMESTAMPTZ`;
+      await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_duration TEXT`;
+    })().catch(e => { schemaReady = null; throw e; });
+  }
+  return schemaReady;
+}
+
+/**
+ * Starts or renews a membership. Renewing the same or a higher tier while the
+ * current one is still active adds the new months on top of the remaining time;
+ * otherwise the period starts now. Returns the new expiry date.
+ */
+export async function activateMembership(clerkId: string, tier: string, duration: string): Promise<Date> {
+  if (!isPaidTier(tier)) throw new Error(`Invalid membership tier: ${tier}`);
+  const months = MEMBERSHIP_DURATION_MONTHS[duration] ?? 12;
+  const durationKey = MEMBERSHIP_DURATION_MONTHS[duration] ? duration : 'anual';
+  await ensureMembershipSchema();
+
+  const rows = await sql`
+    SELECT membership_tier, membership_expires_at FROM user_profiles WHERE clerk_id = ${clerkId}
+  `;
+  const current = rows[0];
+  const extend = current
+    && isMembershipActive(current.membership_tier as string, current.membership_expires_at as Date | null)
+    && current.membership_expires_at
+    && (TIER_RANK[tier] ?? 0) >= (TIER_RANK[current.membership_tier as string] ?? 0);
+
+  const base = extend ? new Date(current.membership_expires_at as Date) : new Date();
+  const expiresAt = new Date(base);
+  expiresAt.setMonth(expiresAt.getMonth() + months);
+
+  await sql`
+    INSERT INTO user_profiles (clerk_id, membership_tier, membership_started_at, membership_expires_at, membership_duration)
+    VALUES (${clerkId}, ${tier}, NOW(), ${expiresAt.toISOString()}, ${durationKey})
+    ON CONFLICT (clerk_id) DO UPDATE SET
+      membership_tier = ${tier},
+      membership_started_at = ${extend ? sql`user_profiles.membership_started_at` : sql`NOW()`},
+      membership_expires_at = ${expiresAt.toISOString()},
+      membership_duration = ${durationKey},
+      updated_at = NOW()
+  `;
+  return expiresAt;
+}
+
+/** Highest membership product in a list of order items, e.g. `membership-gold`. */
+export function membershipFromItems(
+  items: Array<{ productId?: unknown; id?: unknown; duration?: unknown }>,
+): { tier: string; duration: string } | null {
+  let best: { tier: string; duration: string } | null = null;
+  for (const item of items) {
+    const pid = String(item.productId ?? item.id ?? '');
+    if (!pid.startsWith('membership-')) continue;
+    const tier = pid.slice('membership-'.length);
+    if (!isPaidTier(tier)) continue;
+    if (!best || (TIER_RANK[tier] ?? 0) > (TIER_RANK[best.tier] ?? 0)) {
+      best = { tier, duration: String(item.duration ?? 'anual') };
+    }
+  }
+  return best;
+}
+
+/** Member discount when no admin setting applies. */
+export const DEFAULT_MEMBER_DISCOUNT_PERCENT = 10;
+
+/**
+ * Store discount (percent) for a client: 0 unless their paid membership is active.
+ * The admin's per-client override wins, then the tier rate from membership_tier_config,
+ * then DEFAULT_MEMBER_DISCOUNT_PERCENT.
+ */
+export async function getMemberDiscountPercent(clerkId: string | null | undefined): Promise<number> {
+  if (!clerkId) return 0;
+  await ensureMembershipSchema();
+  const rows = await sql`
+    SELECT up.membership_tier, up.membership_expires_at, up.discount_override, mtc.discount_percent
+    FROM user_profiles up
+    LEFT JOIN membership_tier_config mtc ON mtc.tier = up.membership_tier
+    WHERE up.clerk_id = ${clerkId}
+    LIMIT 1
+  `;
+  const p = rows[0];
+  if (!p || !isMembershipActive(p.membership_tier as string, p.membership_expires_at as Date | null)) return 0;
+  const raw = p.discount_override ?? p.discount_percent ?? DEFAULT_MEMBER_DISCOUNT_PERCENT;
+  const pct = Number(raw);
+  return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+}

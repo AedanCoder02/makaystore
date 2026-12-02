@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCart } from '@/hooks/useCart';
@@ -32,8 +32,21 @@ export default function CheckoutPage() {
   const [shippingMethod, setShippingMethod] = useState('standard');
   const [step, setStep] = useState<'shipping' | 'payment'>('shipping');
 
+  // Active members get their discount on store products; the server recomputes and enforces it.
+  const [discountPercent, setDiscountPercent] = useState(0);
+  useEffect(() => {
+    fetch('/api/membership/status')
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => setDiscountPercent(Number(d?.discount_percent) || 0))
+      .catch(() => {});
+  }, []);
+
   const shippingCost = getShippingCost(shippingMethod);
-  const finalTotal = totalPrice + shippingCost;
+  const discountBase = items
+    .filter(i => !String(i.productId).startsWith('membership-') && !/^event-\d+$/.test(String(i.productId)))
+    .reduce((s, i) => s + i.price * i.quantity, 0);
+  const discount = Math.round(discountBase * discountPercent) / 100;
+  const finalTotal = Math.round((totalPrice - discount + shippingCost) * 100) / 100;
 
   if (items.length === 0) {
     return (
@@ -56,6 +69,7 @@ export default function CheckoutPage() {
     fd.append('payload', JSON.stringify({
       items,
       subtotal: totalPrice,
+      discount,
       shipping_cost: shippingCost,
       total: finalTotal,
       shipping_address: formData,
@@ -113,6 +127,8 @@ export default function CheckoutPage() {
             items={items}
             totalPrice={totalPrice}
             shippingCost={shippingCost}
+            discount={discount}
+            discountPercent={discountPercent}
           />
         </aside>
       </div>

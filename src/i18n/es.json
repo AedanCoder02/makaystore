@@ -149,6 +149,7 @@
     },
     "subtotal": "Subtotal",
     "shippingCost": "Envío",
+    "memberDiscount": "Descuento de miembro ({pct}%)",
     "total": "Total",
     "qty": "Cant.",
     "pay": {
@@ -1469,7 +1470,91 @@
     "recentActivity": "Actividad Reciente",
     "pointsEarned": "Puntos ganados",
     "pointsRedeemed": "Puntos canjeados",
-    "earnPtsPerDollar": "Gana {pts} pts por cada $1 gastado"
+    "earnPtsPerDollar": "Gana {pts} pts por cada $1 gastado",
+    "membership": {
+      "eyebrow": "Tu membresía",
+      "noMembership": "Sin membresía",
+      "state": {
+        "active": "Activa",
+        "expiring": "Vence pronto",
+        "expired": "Vencida",
+        "none": "Inactiva"
+      },
+      "noneLede": "Activa tu membresía Makay y desbloquea descuentos, reservas prioritarias, eventos privados y tu wallet.",
+      "since": "Desde",
+      "until": "Hasta",
+      "expiredOn": "Venció el",
+      "plan": "Plan",
+      "noExpiry": "Sin vencimiento",
+      "days": "días",
+      "daysLeft": "Quedan {days} días",
+      "duration": {
+        "trimestral": "Trimestral",
+        "semestral": "Semestral",
+        "anual": "Anual"
+      },
+      "balance": "Saldo Makay",
+      "points": "Puntos",
+      "memberSince": "Miembro desde",
+      "ctaJoin": "Activar membresía",
+      "ctaRenew": "Renovar membresía",
+      "ctaUpgrade": "Mejorar mi plan",
+      "share": "Compartir",
+      "save": "Guardar",
+      "benefitsKicker": "Beneficios",
+      "benefitsTitle": "{count} beneficios activos",
+      "benefitsTitleLocked": "Lo que desbloqueas como miembro",
+      "seeAll": "Ver todo",
+      "unlocksWith": "Se desbloquea con {tier}",
+      "pointsNote": "Ganas {pts} pts por cada $1 gastado",
+      "benefit": {
+        "discount": {
+          "title": "10% de descuento",
+          "detail": "En nuestros productos y servicios"
+        },
+        "priority": {
+          "title": "Priority Access",
+          "detail": "Reservas prioritarias en fechas especiales y eventos"
+        },
+        "exclusive": {
+          "title": "Acceso exclusivo",
+          "detail": "Invitación a catas y eventos cerrados"
+        },
+        "planner": {
+          "title": "Vacation Planner",
+          "detail": "Asesoría personalizada para tus visitas"
+        },
+        "transferable": {
+          "title": "Transferible",
+          "detail": "Hasta 3 personas autorizadas"
+        },
+        "awning": {
+          "title": "Toldo gratis",
+          "detail": "Durante la temporada baja"
+        },
+        "sports": {
+          "title": "Deportes gratis",
+          "detail": "Beach Tennis y Voleibol de playa"
+        },
+        "allies": {
+          "title": "Marcas aliadas",
+          "detail": "Descuentos exclusivos con nuestros aliados"
+        }
+      },
+      "alliesKicker": "Marcas aliadas",
+      "alliesTitle": "{open} de {total} descuentos desbloqueados",
+      "plansKicker": "Planes",
+      "plansTitle": "Elige tu membresía",
+      "perMonth": "/mes",
+      "plansBenefits": "{count} beneficios",
+      "tier": {
+        "free": "Explorer",
+        "bronze": "Bronce",
+        "silver": "Plata",
+        "gold": "Oro",
+        "vip": "VIP"
+      }
+    }
   },
   "homepage": {
     "events": {

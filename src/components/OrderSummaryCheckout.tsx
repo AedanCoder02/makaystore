@@ -7,15 +7,19 @@ interface Props {
   items: CartItem[];
   totalPrice: number;
   shippingCost: number;
+  discount?: number;
+  discountPercent?: number;
 }
 
 export default function OrderSummaryCheckout({
   items,
   totalPrice,
   shippingCost,
+  discount = 0,
+  discountPercent = 0,
 }: Props) {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const finalTotal = totalPrice + shippingCost;
+  const finalTotal = totalPrice - discount + shippingCost;
   const t = useTranslations('checkout');
   const tCart = useTranslations('cart');
 
@@ -37,6 +41,13 @@ export default function OrderSummaryCheckout({
         <span>{t('subtotal')}</span>
         <span>${totalPrice.toFixed(2)}</span>
       </div>
+
+      {discount > 0 && (
+        <div className="summary-row summary-row--discount">
+          <span>{t('memberDiscount', { pct: discountPercent })}</span>
+          <span>&minus;${discount.toFixed(2)}</span>
+        </div>
+      )}
 
       <div className="summary-row">
         <span>{t('shippingCost')}</span>

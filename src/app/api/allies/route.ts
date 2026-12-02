@@ -1,16 +1,17 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
-
-const TIER_RANK: Record<string, number> = { free: 0, bronze: 1, silver: 2, gold: 3, vip: 4 };
+import { effectiveTier, ensureMembershipSchema, TIER_RANK } from '@/lib/membership';
 
 export async function GET() {
   const { userId } = await auth();
 
   let userTier = 'free';
   if (userId) {
-    const rows = await sql`SELECT membership_tier FROM user_profiles WHERE clerk_id = ${userId}`;
-    userTier = rows[0]?.membership_tier ?? 'free';
+    // Expired memberships no longer unlock partner codes.
+    await ensureMembershipSchema();
+    const rows = await sql`SELECT membership_tier, membership_expires_at FROM user_profiles WHERE clerk_id = ${userId}`;
+    userTier = effectiveTier(rows[0]?.membership_tier, rows[0]?.membership_expires_at);
   }
 
   const allies = await sql`

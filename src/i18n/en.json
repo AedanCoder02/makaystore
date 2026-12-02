@@ -149,6 +149,7 @@
     },
     "subtotal": "Subtotal",
     "shippingCost": "Shipping",
+    "memberDiscount": "Member discount ({pct}%)",
     "total": "Total",
     "qty": "Qty",
     "pay": {
@@ -1469,7 +1470,91 @@
     "recentActivity": "Recent Activity",
     "pointsEarned": "Points earned",
     "pointsRedeemed": "Points redeemed",
-    "earnPtsPerDollar": "Earn {pts} pts per $1 spent"
+    "earnPtsPerDollar": "Earn {pts} pts per $1 spent",
+    "membership": {
+      "eyebrow": "Your membership",
+      "noMembership": "No membership",
+      "state": {
+        "active": "Active",
+        "expiring": "Expiring soon",
+        "expired": "Expired",
+        "none": "Inactive"
+      },
+      "noneLede": "Activate your Makay membership to unlock discounts, priority bookings, private events and your wallet.",
+      "since": "Since",
+      "until": "Until",
+      "expiredOn": "Expired on",
+      "plan": "Plan",
+      "noExpiry": "No expiry",
+      "days": "days",
+      "daysLeft": "{days} days left",
+      "duration": {
+        "trimestral": "Quarterly",
+        "semestral": "Semi-annual",
+        "anual": "Annual"
+      },
+      "balance": "Makay balance",
+      "points": "Points",
+      "memberSince": "Member since",
+      "ctaJoin": "Activate membership",
+      "ctaRenew": "Renew membership",
+      "ctaUpgrade": "Upgrade my plan",
+      "share": "Share",
+      "save": "Save",
+      "benefitsKicker": "Benefits",
+      "benefitsTitle": "{count} active benefits",
+      "benefitsTitleLocked": "What you unlock as a member",
+      "seeAll": "See all",
+      "unlocksWith": "Unlocks with {tier}",
+      "pointsNote": "You earn {pts} pts for every $1 spent",
+      "benefit": {
+        "discount": {
+          "title": "10% off",
+          "detail": "On our products and services"
+        },
+        "priority": {
+          "title": "Priority Access",
+          "detail": "Priority bookings on special dates and events"
+        },
+        "exclusive": {
+          "title": "Exclusive access",
+          "detail": "Invitations to tastings and private events"
+        },
+        "planner": {
+          "title": "Vacation Planner",
+          "detail": "Personal advice for your visits"
+        },
+        "transferable": {
+          "title": "Transferable",
+          "detail": "Up to 3 authorized people"
+        },
+        "awning": {
+          "title": "Free beach awning",
+          "detail": "During low season"
+        },
+        "sports": {
+          "title": "Free sports",
+          "detail": "Beach tennis and beach volleyball"
+        },
+        "allies": {
+          "title": "Partner brands",
+          "detail": "Exclusive discounts with our partners"
+        }
+      },
+      "alliesKicker": "Partner brands",
+      "alliesTitle": "{open} of {total} discounts unlocked",
+      "plansKicker": "Plans",
+      "plansTitle": "Choose your membership",
+      "perMonth": "/mo",
+      "plansBenefits": "{count} benefits",
+      "tier": {
+        "free": "Explorer",
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "vip": "VIP"
+      }
+    }
   },
   "homepage": {
     "events": {
