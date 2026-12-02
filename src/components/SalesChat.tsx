@@ -211,6 +211,9 @@ export default function SalesChat() {
             <Send size={17} />
           </button>
         </form>
+        <p className="sc-disclaimer">
+          {t('disclaimer')} <Link href="/legal/privacy">{t('privacy')}</Link>
+        </p>
       </section>
 
       <button
