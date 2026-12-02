@@ -1,0 +1,208 @@
+import { timingSafeEqual } from 'crypto';
+import sql from '@/lib/db';
+import { STORE_LOCATION } from '@/lib/location';
+import { ensureEventsSchema, EVENT_CLUB, UPCOMING_GRACE } from '@/lib/events';
+import { getPaymentSettings, enabledMethods } from '@/lib/payments';
+import { MEMBERSHIP_MONTHLY, MEMBERSHIP_DURATION_MONTHS, SHIPPING_OPTIONS, membershipPrice } from '@/lib/pricing';
+import { DEFAULT_MEMBER_DISCOUNT_PERCENT } from '@/lib/membership';
+import { EXPERIENCES, EXTRA_ADDON } from '@/lib/reservationExperiences';
+
+/**
+ * Sales chatbot support. The chat itself runs in n8n (webhook -> AI agent);
+ * this app only proxies widget messages to n8n and serves n8n the catalog.
+ *
+ * Env:
+ *  - N8N_CHAT_WEBHOOK_URL   production URL of the n8n chat webhook. Unset = widget hidden.
+ *  - CHATBOT_SHARED_SECRET  sent to n8n on every chat call and required by /api/chatbot/catalog.
+ */
+export const CHATBOT_SECRET_HEADER = 'x-makay-chatbot-secret';
+
+export function chatbotEnabled(): boolean {
+  return !!process.env.N8N_CHAT_WEBHOOK_URL && !!process.env.CHATBOT_SHARED_SECRET;
+}
+
+export function isValidChatbotSecret(value: string | null): boolean {
+  const expected = process.env.CHATBOT_SHARED_SECRET;
+  if (!expected || !value) return false;
+  const a = Buffer.from(value);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Public tier benefits. Keep in sync with BENEFIT_TIERS in src/app/membership/page.tsx. */
+const MEMBERSHIP_BENEFITS: Record<string, string[]> = {
+  bronze: [
+    'Descuento de miembro en productos y servicios de la tienda',
+    'Reservas prioritarias en fechas especiales y eventos',
+    'Invitación a catas y eventos cerrados',
+  ],
+  silver: ['Todo lo de Bronce', 'Toldo GRATIS durante la temporada baja'],
+  gold: [
+    'Todo lo de Plata',
+    'Acceso GRATIS a canchas de Beach Tennis y Voleibol de playa',
+    'Descuentos exclusivos en marcas aliadas',
+  ],
+};
+
+const MANUAL_METHOD_LABELS: Record<string, string> = {
+  stripe: 'Tarjeta (Stripe)',
+  binance: 'Binance Pay',
+  pago_movil: 'Pago Móvil',
+  transferencia: 'Transferencia bancaria (Venezuela)',
+  zelle: 'Zelle',
+  binance_pay_id: 'Binance Pay ID (manual)',
+};
+
+function clip(text: unknown, max: number): string {
+  const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+}
+
+async function memberDiscounts(): Promise<Record<string, number>> {
+  try {
+    const rows = await sql`SELECT tier, discount_percent FROM membership_tier_config`;
+    return Object.fromEntries(rows.map((r: any) => [String(r.tier), Number(r.discount_percent)]));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Everything the sales agent may quote: products, memberships, upcoming events,
+ * beach reservations, payment methods and how to buy. Prices are USD.
+ * Bank/wallet account details are left out on purpose: the bot sends customers
+ * to checkout, which shows them with the order reference.
+ */
+export async function buildChatbotCatalog() {
+  await ensureEventsSchema();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://guacuco.makaybeachclub.com').replace(/\/$/, '');
+
+  const [productRows, eventRows, discounts, payments] = await Promise.all([
+    sql`
+      SELECT
+        p.id, p.title, p.description, p.category, p.variants,
+        COALESCE(po.price, p.price)::numeric AS price,
+        COALESCE(SUM(ps.quantity), p.stock)::int AS stock
+      FROM products p
+      LEFT JOIN product_overrides po ON po.product_id = p.id
+      LEFT JOIN product_stock ps ON ps.product_id = p.id
+      WHERE p.status = 'active' AND p.location = ${STORE_LOCATION}
+      GROUP BY p.id, p.title, p.description, p.category, p.variants, p.stock, po.price
+      ORDER BY p.category ASC, p.id ASC
+    `,
+    sql`
+      SELECT e.id, e.title, e.description, e.event_date, e.location, e.price, e.capacity, e.tags,
+        COALESCE((SELECT SUM(quantity) FROM event_tickets WHERE event_id = e.id), 0)::int AS tickets_sold
+      FROM events e
+      WHERE e.status = 'active'
+        AND (e.club = ${EVENT_CLUB} OR e.club IS NULL)
+        AND (e.event_date IS NULL OR e.event_date >= NOW() - ${UPCOMING_GRACE}::interval)
+      ORDER BY e.event_date ASC NULLS LAST
+      LIMIT 30
+    `,
+    memberDiscounts(),
+    getPaymentSettings(),
+  ]);
+
+  const products = productRows
+    .filter((r: any) => !String(r.id).startsWith('membership-'))
+    .map((r: any) => {
+      const variants = typeof r.variants === 'string' ? safeJson(r.variants) : r.variants;
+      const options = Array.isArray(variants)
+        ? variants
+            .map((v: any) => ({
+              name: clip([v?.name, v?.type].filter(Boolean).join(' '), 60),
+              price_usd: Number.isFinite(Number(v?.price)) ? Number(v.price) : null,
+            }))
+            .filter(v => v.name)
+        : [];
+      return {
+        id: String(r.id),
+        title: clip(r.title, 120),
+        category: r.category ?? '',
+        price_usd: Number(r.price),
+        in_stock: Number(r.stock) > 0,
+        options,
+        description: clip(r.description, 280),
+        url: `${siteUrl}/products/${encodeURIComponent(String(r.id))}`,
+      };
+    });
+
+  const memberships = Object.entries(MEMBERSHIP_MONTHLY).map(([productId, monthly]) => {
+    const tier = productId.slice('membership-'.length);
+    return {
+      tier,
+      product_id: productId,
+      monthly_reference_usd: monthly,
+      plans: Object.keys(MEMBERSHIP_DURATION_MONTHS).map(duration => ({
+        duration,
+        months: MEMBERSHIP_DURATION_MONTHS[duration],
+        total_usd: membershipPrice(productId, duration),
+      })),
+      member_discount_percent: discounts[tier] ?? DEFAULT_MEMBER_DISCOUNT_PERCENT,
+      benefits: MEMBERSHIP_BENEFITS[tier] ?? [],
+      url: `${siteUrl}/products/${productId}`,
+    };
+  });
+
+  const events = eventRows.map((e: any) => {
+    const capacity = Number(e.capacity ?? 0);
+    const sold = Number(e.tickets_sold ?? 0);
+    return {
+      id: e.id,
+      title: clip(e.title, 120),
+      date: e.event_date ? new Date(e.event_date).toISOString() : null,
+      location: e.location ?? '',
+      price_usd: Number(e.price ?? 0),
+      seats_left: capacity > 0 ? Math.max(0, capacity - sold) : null,
+      description: clip(e.description, 280),
+      url: `${siteUrl}/events/${e.id}`,
+    };
+  });
+
+  const reservations = {
+    url: `${siteUrl}/reservations`,
+    experiences: EXPERIENCES.map(x => ({
+      key: x.key,
+      name: x.nameEs,
+      name_en: x.nameEn,
+      price_usd: x.price ?? null,
+      price_weekday_usd: x.priceWeekday ?? null,
+      price_weekend_usd: x.priceWeekend ?? null,
+      guests_included: x.paxIncluded,
+      extra_guest_usd: x.extraPaxPrice,
+      note: x.tierNoteEs ?? '',
+      includes: x.benefitsEs,
+    })),
+    extra_per_guest_addon: { price_usd: EXTRA_ADDON.pricePerPax, includes: EXTRA_ADDON.descEs },
+  };
+
+  return {
+    generated_at: new Date().toISOString(),
+    store: {
+      name: 'Makay Beach Club',
+      location: STORE_LOCATION,
+      site_url: siteUrl,
+      currency: 'USD',
+      ves_per_usd: payments.ves_rate || null,
+    },
+    how_to_buy: [
+      `Productos: abrir el producto, elegir opción, "Agregar al carrito", luego ${siteUrl}/cart y Checkout.`,
+      `Membresías: abrir la membresía, elegir plan (trimestral, semestral o anual) y pagar en Checkout. El descuento de miembro aplica en compras posteriores, una vez confirmado el pago de la membresía.`,
+      `Eventos: abrir el evento y comprar las entradas; se pagan en Checkout.`,
+      `Reservas de playa (tipis, sombras, Oro, Plata, Lobby): reservar en ${siteUrl}/reservations eligiendo fecha y número de personas.`,
+      'Pagos manuales (Pago Móvil, transferencia, Zelle, Binance Pay ID): el Checkout muestra los datos de pago; el cliente paga y sube el comprobante, y el equipo lo verifica.',
+    ],
+    payment_methods: enabledMethods(payments).map(m => MANUAL_METHOD_LABELS[m] ?? m),
+    payment_instructions: clip(payments.instructions, 500),
+    shipping_usd: Object.fromEntries(SHIPPING_OPTIONS.map(o => [o.id, o.cost])),
+    memberships,
+    products,
+    events,
+    reservations,
+  };
+}
+
+function safeJson(s: string): unknown {
+  try { return JSON.parse(s); } catch { return null; }
+}

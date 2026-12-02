@@ -10,6 +10,8 @@ import NavBar from "@/components/NavBar";
 import StripeProvider from "@/components/StripeProvider";
 import { getSiteSettings, type SiteSettings } from "@/lib/siteSettings";
 import SiteContentProvider from "@/components/providers/SiteContentProvider";
+import SalesChat from "@/components/SalesChat";
+import { chatbotEnabled } from "@/lib/chatbot";
 import "./globals.css";
 import "@/styles/cart.css";
 import "@/styles/order-confirmation.css";
@@ -33,6 +35,7 @@ import "@/styles/member.css";
 import "@/styles/seller.css";
 import "@/styles/location-switcher.css";
 import "@/styles/theme-editor.css";
+import "@/styles/chatbot.css";
 
 const playfairDisplay = Playfair_Display({
   variable: "--font-playfair-display",
@@ -92,6 +95,7 @@ export default async function RootLayout({
               <MarketingApplier />
               <NavBar />
               <LenisProvider>{children}</LenisProvider>
+              {chatbotEnabled() && <SalesChat />}
             </SiteContentProvider>
           </NextIntlClientProvider>
         </ClerkProvider>

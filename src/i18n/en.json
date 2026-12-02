@@ -2400,5 +2400,22 @@
     "max10Mb": "Max 10 MB",
     "change": "Change",
     "uploadImage": "Upload image"
+  },
+  "chatbot": {
+    "title": "Ask Makay",
+    "status": "Online now",
+    "greeting": "Hi! I can help you pick a membership, find events, book a beach spot or check out. What are you looking for?",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "open": "Open chat",
+    "close": "Close chat",
+    "newChat": "New chat",
+    "typing": "Typing",
+    "error": "Something went wrong. Please try again.",
+    "tooMany": "Too many messages. Wait a minute and try again.",
+    "suggestMembership": "Which membership is right for me?",
+    "suggestEvents": "What events are coming up?",
+    "suggestReserve": "I want to book a tipi",
+    "suggestPay": "How can I pay?"
   }
 }
