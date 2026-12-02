@@ -1,0 +1,74 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
+import { CHATBOT_SECRET_HEADER, chatbotEnabled } from '@/lib/chatbot';
+import { getMemberDiscountPercent } from '@/lib/membership';
+import { STORE_LOCATION } from '@/lib/location';
+
+export const dynamic = 'force-dynamic';
+
+const MAX_MESSAGE = 1000;
+const WINDOW_MS = 60_000;
+const MAX_PER_WINDOW = 15;
+const hits = new Map<string, number[]>();
+
+/** Best-effort per-instance limit so one visitor can't drain the model budget. */
+function rateLimited(key: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter(t => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(key, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > MAX_PER_WINDOW;
+}
+
+// POST — storefront chat widget -> n8n sales agent. Keeps the n8n URL and secret server-side.
+export async function POST(req: NextRequest) {
+  if (!chatbotEnabled()) return NextResponse.json({ error: 'Chat unavailable' }, { status: 503 });
+
+  let body: any;
+  try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 }); }
+
+  const message = typeof body?.message === 'string' ? body.message.trim().slice(0, MAX_MESSAGE) : '';
+  const sessionId = typeof body?.sessionId === 'string' && /^[\w-]{8,64}$/.test(body.sessionId) ? body.sessionId : '';
+  if (!message || !sessionId) return NextResponse.json({ error: 'message and sessionId required' }, { status: 400 });
+
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (rateLimited(`${ip}:${sessionId}`)) {
+    return NextResponse.json({ error: 'Too many messages' }, { status: 429 });
+  }
+
+  const { userId } = await auth();
+  const memberDiscountPercent = userId ? await getMemberDiscountPercent(userId).catch(() => 0) : 0;
+
+  try {
+    const res = await fetch(process.env.N8N_CHAT_WEBHOOK_URL!, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        [CHATBOT_SECRET_HEADER]: process.env.CHATBOT_SHARED_SECRET!,
+      },
+      body: JSON.stringify({
+        sessionId,
+        message,
+        locale: body?.locale === 'en' ? 'en' : 'es',
+        page: typeof body?.page === 'string' ? body.page.slice(0, 200) : '',
+        location: STORE_LOCATION,
+        signedIn: !!userId,
+        memberDiscountPercent,
+      }),
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) {
+      console.error('[/api/chatbot] n8n responded', res.status);
+      return NextResponse.json({ error: 'Chat failed' }, { status: 502 });
+    }
+    const data = await res.json().catch(() => null);
+    const reply = typeof data?.reply === 'string' ? data.reply
+      : typeof data?.output === 'string' ? data.output : '';
+    if (!reply) return NextResponse.json({ error: 'Empty reply' }, { status: 502 });
+    return NextResponse.json({ reply: reply.slice(0, 4000) });
+  } catch (e: any) {
+    console.error('[/api/chatbot]', e?.name, e?.message);
+    return NextResponse.json({ error: 'Chat failed' }, { status: 502 });
+  }
+}
