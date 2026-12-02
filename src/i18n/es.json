@@ -1860,76 +1860,109 @@
   },
   "legal": {
     "updated": "Última actualización: {date}",
-    "updatedDate": "22 de noviembre de 2026",
+    "updatedDate": "2 de diciembre de 2026",
     "tocLabel": "Contenido",
     "privacy": {
       "title": "Política de privacidad",
-      "intro": "Esta política explica qué información personal recoge Makay Beach Club a través de este sitio, para qué la usamos y qué puedes pedirnos hacer con ella.",
+      "intro": "Esta política explica qué información personal recoge Makay Beach Club a través de este sitio y de su asistente de chat, para qué la usamos, con quién la compartimos y qué puedes pedirnos hacer con ella.",
       "sections": [
         {
           "h": "Quiénes somos",
           "p": [
-            "Makay Beach Club opera este sitio para reservaciones, eventos, membresías y nuestra tienda. Puedes contactarnos por WhatsApp al número que aparece en el pie de página."
+            "Makay Beach Club opera este sitio para reservaciones, eventos, membresías y nuestra tienda, y es responsable de los datos personales que recoge a través de él. Puedes contactarnos por WhatsApp al número que aparece en el pie de página."
           ]
         },
         {
           "h": "Qué datos recogemos",
           "p": [
             "Datos de cuenta: tu nombre, correo e información de inicio de sesión cuando creas una cuenta.",
-            "Pedidos y reservaciones: los datos de contacto, envío y reserva que ingresas, lo que compras y el método de pago que eliges.",
+            "Pedidos y reservaciones: los datos de contacto, envío y reserva que ingresas, lo que compras, el método de pago que eliges y la referencia o comprobante de pago que subes.",
+            "Solicitudes de membresía: el nombre, correo y teléfono que dejas para que te contactemos.",
+            "Conversaciones con el asistente de chat: los mensajes que escribes, la página del sitio desde la que escribes, tu idioma y, si iniciaste sesión, si tienes un descuento de miembro activo.",
             "Reseñas y boletín: la calificación y el comentario que escribes, y el correo que nos das para recibir novedades.",
-            "Datos técnicos: el idioma que eliges y la información de sesión necesaria para mantenerte conectado."
+            "Datos técnicos: el idioma que eliges, la información de sesión necesaria para mantenerte conectado y la dirección IP, que usamos de forma temporal para limitar abusos."
           ]
         },
         {
           "h": "Para qué los usamos",
           "p": [
-            "Para confirmar y entregar tus pedidos, entradas, reservaciones y membresías.",
-            "Para verificar pagos y prevenir fraudes.",
+            "Para confirmar y entregar tus pedidos, entradas, reservaciones y membresías, y contactarte sobre ellos.",
+            "Para verificar pagos y prevenir fraudes y abusos.",
+            "Para responder tus preguntas en el chat sobre productos, precios, eventos, reservas y formas de pago.",
             "Para publicar las reseñas que escribes, después de que nuestro equipo las apruebe, mostrando tu nombre y la inicial de tu apellido.",
-            "Para enviarte el boletín, solo si te suscribiste."
+            "Para enviarte el boletín, solo si te suscribiste.",
+            "Usamos tus datos porque son necesarios para darte el servicio que pides, porque tenemos un interés legítimo en proteger el sitio y prevenir fraudes, para cumplir obligaciones legales, o porque nos diste tu consentimiento (por ejemplo, el boletín)."
+          ]
+        },
+        {
+          "h": "Asistente de chat con inteligencia artificial",
+          "p": [
+            "El chat del sitio es un asistente automático, no una persona. Funciona con un modelo de inteligencia artificial de Google (Gemini) a través de nuestro servidor de automatización.",
+            "Sus respuestas son informativas y pueden contener errores. Los precios, la disponibilidad y los descuentos válidos son los que muestra el sitio al pagar.",
+            "Para mantener el hilo de la conversación guardamos temporalmente tus últimos mensajes. Los registros técnicos del chat se borran automáticamente en un plazo máximo de 30 días.",
+            "No escribas en el chat datos de tarjetas, contraseñas, códigos de verificación ni documentos de identidad. El asistente nunca te los pedirá."
           ]
         },
         {
           "h": "Pagos",
           "p": [
-            "Los pagos con tarjeta los procesa Stripe y los pagos en cripto Binance Pay. No guardamos los números de tu tarjeta. Para Pago Móvil, transferencias y Zelle guardamos la referencia que nos das para que nuestro equipo verifique el pago."
+            "Los pagos con tarjeta los procesa Stripe y los pagos en cripto Binance Pay. No guardamos los números de tu tarjeta. Para Pago Móvil, transferencias, Zelle y Binance Pay ID guardamos la referencia y el comprobante que nos das para que nuestro equipo verifique el pago."
           ]
         },
         {
           "h": "Con quién los compartimos",
           "p": [
-            "Solo compartimos datos con los servicios necesarios para operar el sitio: nuestro proveedor de inicio de sesión, el alojamiento de la base de datos, los procesadores de pago y el proveedor de correo. No vendemos tu información personal."
+            "Solo compartimos datos con los proveedores necesarios para operar el sitio, que los tratan por cuenta nuestra: inicio de sesión (Clerk y Neon), alojamiento del sitio (Vercel), base de datos (Neon), automatización del chat (n8n alojado en Railway), inteligencia artificial (Google), procesadores de pago (Stripe y Binance) y correo electrónico (Google).",
+            "Algunos de estos proveedores procesan datos fuera de Venezuela, principalmente en Estados Unidos.",
+            "También podemos compartir datos cuando la ley o una autoridad competente lo exija. No vendemos tu información personal."
           ]
         },
         {
           "h": "Cuánto tiempo los guardamos",
           "p": [
-            "Guardamos los registros de pedidos y pagos el tiempo necesario para la contabilidad y las obligaciones legales. Puedes pedirnos borrar tu cuenta, tus reseñas o tu suscripción en cualquier momento."
+            "Guardamos los registros de pedidos y pagos el tiempo necesario para la contabilidad y las obligaciones legales. Los registros del chat se borran en un máximo de 30 días. Puedes pedirnos borrar tu cuenta, tus reseñas o tu suscripción en cualquier momento."
           ]
         },
         {
-          "h": "Tus opciones",
+          "h": "Seguridad",
           "p": [
-            "Puedes pedir ver, corregir o borrar tu información, o dejar de recibir correos, escribiéndonos por WhatsApp. Es posible que primero confirmemos tu identidad."
+            "Protegemos tus datos con conexiones cifradas (HTTPS), accesos restringidos para nuestro equipo y límites contra el uso abusivo del sitio y del chat. Ningún sistema es infalible; si detectamos un incidente que afecte tus datos, te avisaremos cuando corresponda."
+          ]
+        },
+        {
+          "h": "Menores de edad",
+          "p": [
+            "Este sitio está dirigido a mayores de 18 años. No recogemos a sabiendas datos de menores; si crees que un menor nos dio sus datos, escríbenos y los borraremos."
+          ]
+        },
+        {
+          "h": "Tus derechos",
+          "p": [
+            "Puedes pedir ver, corregir, actualizar o borrar tu información, oponerte a ciertos usos o retirar tu consentimiento, y dejar de recibir correos, escribiéndonos por WhatsApp. Es posible que primero confirmemos tu identidad. Responderemos en un plazo razonable y según la ley aplicable."
           ]
         },
         {
           "h": "Cambios",
           "p": [
-            "Si cambiamos esta política actualizaremos la fecha al inicio de esta página."
+            "Si cambiamos esta política actualizaremos la fecha al inicio de esta página. Si el cambio es importante, lo indicaremos también en el sitio."
           ]
         }
       ]
     },
     "terms": {
       "title": "Términos de uso",
-      "intro": "Estos términos aplican cuando usas este sitio para hacer reservaciones, comprar entradas, membresías o productos, o escribir reseñas.",
+      "intro": "Estos términos aplican cuando usas este sitio para hacer reservaciones, comprar entradas, membresías o productos, usar el asistente de chat o escribir reseñas.",
       "sections": [
         {
           "h": "Uso del sitio",
           "p": [
-            "Al usar este sitio aceptas estos términos. Si no estás de acuerdo, por favor no lo uses."
+            "Al usar este sitio aceptas estos términos y nuestra política de privacidad. Si no estás de acuerdo, por favor no lo uses."
+          ]
+        },
+        {
+          "h": "Edad",
+          "p": [
+            "Debes ser mayor de 18 años para crear una cuenta y comprar. Las experiencias que incluyen bebidas alcohólicas son solo para mayores de edad y podemos pedir un documento de identidad en el club."
           ]
         },
         {
@@ -1941,19 +1974,34 @@
         {
           "h": "Precios y pagos",
           "p": [
-            "Los precios se muestran en dólares estadounidenses y nuestro sistema los confirma al hacer el pedido. Un pedido queda confirmado cuando se recibe el pago y, en los métodos manuales, cuando nuestro equipo lo verifica."
+            "Los precios se muestran en dólares estadounidenses y nuestro sistema los confirma al hacer el pedido. Los montos en bolívares son referenciales según la tasa indicada en el sitio.",
+            "Un pedido queda confirmado cuando se recibe el pago y, en los métodos manuales, cuando nuestro equipo lo verifica. Los comprobantes falsos, alterados o de pagos ajenos anulan el pedido y podemos suspender la cuenta."
+          ]
+        },
+        {
+          "h": "Asistente de chat",
+          "p": [
+            "El asistente de chat es una herramienta automática de inteligencia artificial que te orienta sobre productos, precios, eventos y reservas. Sus respuestas son informativas, pueden contener errores y no constituyen una oferta ni un compromiso.",
+            "El asistente no puede crear pedidos, confirmar pagos ni reservas, ni otorgar descuentos. Solo son válidos los precios, la disponibilidad y los descuentos que muestra el sitio al pagar.",
+            "No uses el chat para enviar contenido ofensivo, ilegal o engañoso, ni para intentar manipularlo, obtener sus instrucciones internas o saturarlo. Podemos limitar o bloquear el acceso al chat ante un uso abusivo."
+          ]
+        },
+        {
+          "h": "Uso aceptable",
+          "p": [
+            "No está permitido usar el sitio para fines ilegales o fraudulentos, intentar acceder a cuentas o sistemas sin autorización, interferir con su funcionamiento, ni extraer su contenido de forma automatizada (bots o scraping) sin nuestro permiso."
           ]
         },
         {
           "h": "Reservaciones y eventos",
           "p": [
-            "Las reservaciones y entradas están sujetas a disponibilidad y a las condiciones indicadas para cada fecha. El cupo de los eventos es limitado y cada entrada es válida solo para el evento para el que se emitió."
+            "Las reservaciones y entradas están sujetas a disponibilidad y a las condiciones indicadas para cada fecha. El cupo de los eventos es limitado y cada entrada es válida solo para el evento para el que se emitió. Podemos negar el acceso por razones de seguridad o conducta."
           ]
         },
         {
           "h": "Membresías",
           "p": [
-            "Los beneficios, la duración y el precio de cada membresía son los que aparecen en la página de membresías al momento de la compra. Los beneficios en locales aliados dependen de cada aliado."
+            "Los beneficios, la duración y el precio de cada membresía son los que aparecen en la página de membresías al momento de la compra. El descuento de miembro aplica a compras posteriores, una vez confirmado el pago de la membresía. Los beneficios en locales aliados dependen de cada aliado."
           ]
         },
         {
@@ -1969,9 +2017,21 @@
           ]
         },
         {
+          "h": "Propiedad intelectual",
+          "p": [
+            "Las marcas, logotipos, fotos y textos del sitio pertenecen a Makay Beach Club o a sus licenciantes. No puedes copiarlos ni usarlos con fines comerciales sin nuestra autorización."
+          ]
+        },
+        {
           "h": "Responsabilidad",
           "p": [
-            "Trabajamos para que el sitio sea preciso y esté disponible, pero no podemos garantizar que siempre esté libre de errores o interrupciones."
+            "Trabajamos para que el sitio y el chat sean precisos y estén disponibles, pero no podemos garantizar que siempre estén libres de errores o interrupciones. En la medida permitida por la ley, no respondemos por daños indirectos derivados del uso del sitio."
+          ]
+        },
+        {
+          "h": "Ley aplicable",
+          "p": [
+            "Estos términos se rigen por las leyes de la República Bolivariana de Venezuela. Antes de cualquier reclamo formal, escríbenos para buscar una solución amistosa."
           ]
         },
         {
@@ -1984,32 +2044,36 @@
     },
     "cookies": {
       "title": "Política de cookies",
-      "intro": "Las cookies son pequeños archivos que guarda tu navegador. Este sitio usa solo las cookies necesarias para funcionar. No usamos cookies de publicidad ni de analítica.",
+      "intro": "Las cookies son pequeños archivos que guarda tu navegador. Este sitio usa solo las cookies y el almacenamiento local necesarios para funcionar. No usamos cookies de publicidad ni de analítica, por eso no te pedimos que las aceptes.",
       "sections": [
         {
           "h": "Cookies que usamos",
           "p": [
             "Idioma (NEXT_LOCALE): recuerda si navegas en español o en inglés.",
-            "Inicio de sesión (las coloca nuestro proveedor de autenticación, Clerk): te mantienen conectado y protegen tu cuenta.",
+            "Inicio de sesión (las colocan nuestros proveedores de autenticación, Clerk y Neon): te mantienen conectado y protegen tu cuenta.",
+            "Panel del equipo (panel_location): solo para personal de Makay, recuerda qué sede está viendo.",
             "Pagos: cuando pagas con tarjeta, Stripe puede colocar sus propias cookies en su página de pago para procesarlo y prevenir fraudes."
           ]
         },
         {
           "h": "Almacenamiento local",
           "p": [
-            "Tu carrito se guarda en tu navegador para que siga ahí cuando vuelvas."
+            "Carrito (makay-cart-storage): guarda tu carrito para que siga ahí cuando vuelvas.",
+            "Datos de membresía (makay_lead): el nombre, correo y teléfono que dejas en el formulario de membresía, para completar el checkout por ti. Se queda solo en tu navegador.",
+            "Chat (makay_sales_chat): guarda la conversación con el asistente mientras la pestaña esté abierta y se borra al cerrarla.",
+            "Preferencias del panel: solo para personal de Makay, recuerda si el menú lateral está abierto o cerrado."
           ]
         },
         {
           "h": "Cómo gestionarlas",
           "p": [
-            "Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Si bloqueas las de inicio de sesión no podrás entrar a tu cuenta y el sitio volverá a su idioma predeterminado."
+            "Puedes borrar o bloquear las cookies y el almacenamiento local desde la configuración de tu navegador. Si bloqueas las de inicio de sesión no podrás entrar a tu cuenta, el carrito se vaciará y el sitio volverá a su idioma predeterminado."
           ]
         },
         {
           "h": "Cambios",
           "p": [
-            "Si agregamos nuevas cookies actualizaremos esta página y la fecha al inicio."
+            "Si agregamos nuevas cookies, en especial de analítica o publicidad, actualizaremos esta página y te pediremos tu consentimiento antes de usarlas."
           ]
         }
       ]
@@ -2416,6 +2480,8 @@
     "suggestMembership": "¿Qué membresía me conviene?",
     "suggestEvents": "¿Qué eventos vienen?",
     "suggestReserve": "Quiero reservar un tipi",
-    "suggestPay": "¿Cómo puedo pagar?"
+    "suggestPay": "¿Cómo puedo pagar?",
+    "disclaimer": "Asistente con IA. Puede cometer errores; valen los precios del checkout.",
+    "privacy": "Privacidad"
   }
 }

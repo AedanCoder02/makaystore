@@ -1860,76 +1860,109 @@
   },
   "legal": {
     "updated": "Last updated: {date}",
-    "updatedDate": "November 22, 2026",
+    "updatedDate": "December 2, 2026",
     "tocLabel": "Contents",
     "privacy": {
       "title": "Privacy Policy",
-      "intro": "This policy explains what personal information Makay Beach Club collects through this website, why we collect it and what you can ask us to do with it.",
+      "intro": "This policy explains what personal information Makay Beach Club collects through this website and its chat assistant, why we collect it, who we share it with and what you can ask us to do with it.",
       "sections": [
         {
           "h": "Who we are",
           "p": [
-            "Makay Beach Club operates this website for reservations, events, memberships and our shop. You can reach us on WhatsApp at the number shown in the footer."
+            "Makay Beach Club operates this website for reservations, events, memberships and our shop, and is responsible for the personal data collected through it. You can reach us on WhatsApp at the number shown in the footer."
           ]
         },
         {
           "h": "What we collect",
           "p": [
             "Account details: your name, email and sign-in information when you create an account.",
-            "Orders and reservations: the contact, shipping and booking details you enter, the items or tickets you buy and the payment method you choose.",
+            "Orders and reservations: the contact, shipping and booking details you enter, what you buy, the payment method you choose and the payment reference or proof you upload.",
+            "Membership requests: the name, email and phone number you leave so we can contact you.",
+            "Chat assistant conversations: the messages you write, the page you write from, your language and, if you are signed in, whether you have an active member discount.",
             "Reviews and newsletter: the rating and comment you write, and the email you give us to receive news.",
-            "Technical data: the language you choose and the session information needed to keep you signed in."
+            "Technical data: the language you choose, the session information needed to keep you signed in, and your IP address, which we use temporarily to limit abuse."
           ]
         },
         {
           "h": "How we use it",
           "p": [
-            "To confirm and deliver your orders, tickets, reservations and memberships.",
-            "To verify payments and prevent fraud.",
+            "To confirm and deliver your orders, tickets, reservations and memberships, and to contact you about them.",
+            "To verify payments and prevent fraud and abuse.",
+            "To answer your questions in the chat about products, prices, events, reservations and payment methods.",
             "To publish reviews you write, after our team approves them, showing your first name and last initial.",
-            "To send newsletter emails, only if you subscribed."
+            "To send newsletter emails, only if you subscribed.",
+            "We use your data because it is needed to provide the service you ask for, because we have a legitimate interest in protecting the site and preventing fraud, to meet legal obligations, or because you gave us your consent (for example, the newsletter)."
+          ]
+        },
+        {
+          "h": "AI chat assistant",
+          "p": [
+            "The chat on this site is an automated assistant, not a person. It runs on an artificial intelligence model from Google (Gemini) through our automation server.",
+            "Its answers are for information only and may contain mistakes. The prices, availability and discounts that apply are the ones the site shows at checkout.",
+            "To keep track of the conversation we temporarily keep your latest messages. Technical chat logs are deleted automatically within 30 days at most.",
+            "Do not write card details, passwords, verification codes or ID documents in the chat. The assistant will never ask for them."
           ]
         },
         {
           "h": "Payments",
           "p": [
-            "Card payments are processed by Stripe and crypto payments by Binance Pay. We do not store your card numbers. For Pago Móvil, bank transfers and Zelle we keep the reference you provide so our team can verify the payment."
+            "Card payments are processed by Stripe and crypto payments by Binance Pay. We do not store your card numbers. For Pago Móvil, bank transfers, Zelle and Binance Pay ID we keep the reference and proof you provide so our team can verify the payment."
           ]
         },
         {
           "h": "Who we share it with",
           "p": [
-            "We share data only with the services needed to run the site: our sign-in provider, our database host, our payment processors and our email provider. We do not sell your personal information."
+            "We share data only with the providers needed to run the site, who process it on our behalf: sign-in (Clerk and Neon), site hosting (Vercel), database (Neon), chat automation (n8n hosted on Railway), artificial intelligence (Google), payment processors (Stripe and Binance) and email (Google).",
+            "Some of these providers process data outside Venezuela, mainly in the United States.",
+            "We may also share data when the law or a competent authority requires it. We do not sell your personal information."
           ]
         },
         {
           "h": "How long we keep it",
           "p": [
-            "We keep order and payment records for as long as we need them for accounting and legal obligations. You can ask us to delete your account, reviews or newsletter subscription at any time."
+            "We keep order and payment records for as long as we need them for accounting and legal obligations. Chat logs are deleted within 30 days at most. You can ask us to delete your account, reviews or newsletter subscription at any time."
           ]
         },
         {
-          "h": "Your choices",
+          "h": "Security",
           "p": [
-            "You can ask to see, correct or delete your personal information, or to stop receiving emails, by writing to us on WhatsApp. We may need to confirm your identity first."
+            "We protect your data with encrypted connections (HTTPS), restricted access for our team and limits against abuse of the site and the chat. No system is infallible; if we detect an incident affecting your data, we will notify you where appropriate."
+          ]
+        },
+        {
+          "h": "Minors",
+          "p": [
+            "This site is intended for people aged 18 and over. We do not knowingly collect data from minors; if you believe a minor has given us their data, contact us and we will delete it."
+          ]
+        },
+        {
+          "h": "Your rights",
+          "p": [
+            "You can ask to see, correct, update or delete your personal information, object to certain uses or withdraw your consent, and stop receiving emails, by writing to us on WhatsApp. We may need to confirm your identity first. We will reply within a reasonable time and according to applicable law."
           ]
         },
         {
           "h": "Changes",
           "p": [
-            "If we change this policy we will update the date at the top of this page."
+            "If we change this policy we will update the date at the top of this page. If the change is significant, we will also point it out on the site."
           ]
         }
       ]
     },
     "terms": {
       "title": "Terms of Use",
-      "intro": "These terms apply when you use this website to make reservations, buy tickets, memberships or products, or write reviews.",
+      "intro": "These terms apply when you use this website to make reservations, buy tickets, memberships or products, use the chat assistant or write reviews.",
       "sections": [
         {
           "h": "Using the site",
           "p": [
-            "By using this website you agree to these terms. If you do not agree, please do not use it."
+            "By using this website you agree to these terms and our privacy policy. If you do not agree, please do not use it."
+          ]
+        },
+        {
+          "h": "Age",
+          "p": [
+            "You must be 18 or older to create an account and make purchases. Experiences that include alcoholic drinks are for adults only, and we may ask for ID at the club."
           ]
         },
         {
@@ -1941,19 +1974,34 @@
         {
           "h": "Prices and payments",
           "p": [
-            "Prices are shown in US dollars and are confirmed by our system when you place the order. An order is confirmed once the payment has been received and, for manual methods, verified by our team."
+            "Prices are shown in US dollars and are confirmed by our system when you place the order. Amounts in bolívares are for reference, based on the rate shown on the site.",
+            "An order is confirmed once the payment has been received and, for manual methods, verified by our team. Fake, altered or third-party payment proofs void the order and may lead to the account being suspended."
+          ]
+        },
+        {
+          "h": "Chat assistant",
+          "p": [
+            "The chat assistant is an automated artificial intelligence tool that guides you on products, prices, events and reservations. Its answers are for information only, may contain mistakes and are not an offer or a commitment.",
+            "The assistant cannot create orders, confirm payments or reservations, or grant discounts. Only the prices, availability and discounts the site shows at checkout apply.",
+            "Do not use the chat to send offensive, illegal or misleading content, or to try to manipulate it, extract its internal instructions or overload it. We may limit or block access to the chat in case of abuse."
+          ]
+        },
+        {
+          "h": "Acceptable use",
+          "p": [
+            "You may not use the site for illegal or fraudulent purposes, try to access accounts or systems without authorization, interfere with how it works, or extract its content automatically (bots or scraping) without our permission."
           ]
         },
         {
           "h": "Reservations and events",
           "p": [
-            "Reservations and event tickets are subject to availability and to the conditions shown for each date. Event capacity is limited and a ticket is valid only for the event it was issued for."
+            "Reservations and event tickets are subject to availability and to the conditions shown for each date. Event capacity is limited and a ticket is valid only for the event it was issued for. We may refuse entry for safety or conduct reasons."
           ]
         },
         {
           "h": "Memberships",
           "p": [
-            "Membership benefits, duration and price are those shown on the membership page at the time of purchase. Benefits at partner venues depend on each partner."
+            "Membership benefits, duration and price are those shown on the membership page at the time of purchase. The member discount applies to later purchases, once the membership payment is confirmed. Benefits at partner venues depend on each partner."
           ]
         },
         {
@@ -1969,9 +2017,21 @@
           ]
         },
         {
+          "h": "Intellectual property",
+          "p": [
+            "The brands, logos, photos and text on this site belong to Makay Beach Club or its licensors. You may not copy them or use them commercially without our permission."
+          ]
+        },
+        {
           "h": "Liability",
           "p": [
-            "We work to keep the site accurate and available, but we cannot guarantee it will always be free of errors or interruptions."
+            "We work to keep the site and the chat accurate and available, but we cannot guarantee they will always be free of errors or interruptions. To the extent permitted by law, we are not liable for indirect damages arising from use of the site."
+          ]
+        },
+        {
+          "h": "Governing law",
+          "p": [
+            "These terms are governed by the laws of the Bolivarian Republic of Venezuela. Before any formal claim, please contact us so we can look for an amicable solution."
           ]
         },
         {
@@ -1984,32 +2044,36 @@
     },
     "cookies": {
       "title": "Cookie Policy",
-      "intro": "Cookies are small files your browser stores. This site uses only the cookies it needs to work. We do not use advertising or analytics cookies.",
+      "intro": "Cookies are small files your browser stores. This site uses only the cookies and local storage it needs to work. We do not use advertising or analytics cookies, which is why we do not ask you to accept them.",
       "sections": [
         {
           "h": "Cookies we use",
           "p": [
             "Language (NEXT_LOCALE): remembers whether you browse in English or Spanish.",
-            "Sign-in (set by our authentication provider, Clerk): keeps you signed in and protects your account.",
+            "Sign-in (set by our authentication providers, Clerk and Neon): keeps you signed in and protects your account.",
+            "Staff panel (panel_location): for Makay staff only, remembers which venue they are viewing.",
             "Payments: when you pay by card, Stripe may set its own cookies on its checkout page to process the payment and prevent fraud."
           ]
         },
         {
           "h": "Local storage",
           "p": [
-            "Your cart is saved in your browser so it is still there when you come back."
+            "Cart (makay-cart-storage): saves your cart so it is still there when you come back.",
+            "Membership details (makay_lead): the name, email and phone you enter in the membership form, used to fill in checkout for you. It stays in your browser only.",
+            "Chat (makay_sales_chat): keeps your conversation with the assistant while the tab is open and is cleared when you close it.",
+            "Panel preferences: for Makay staff only, remembers whether the side menu is open or collapsed."
           ]
         },
         {
           "h": "Managing cookies",
           "p": [
-            "You can delete or block cookies in your browser settings. If you block the sign-in cookies you will not be able to sign in, and the site will return to its default language."
+            "You can delete or block cookies and local storage in your browser settings. If you block the sign-in cookies you will not be able to sign in, your cart will be emptied and the site will return to its default language."
           ]
         },
         {
           "h": "Changes",
           "p": [
-            "If we add new cookies we will update this page and the date at the top."
+            "If we add new cookies, especially analytics or advertising ones, we will update this page and ask for your consent before using them."
           ]
         }
       ]
@@ -2416,6 +2480,8 @@
     "suggestMembership": "Which membership is right for me?",
     "suggestEvents": "What events are coming up?",
     "suggestReserve": "I want to book a tipi",
-    "suggestPay": "How can I pay?"
+    "suggestPay": "How can I pay?",
+    "disclaimer": "AI assistant. It can make mistakes; checkout prices apply.",
+    "privacy": "Privacy"
   }
 }
