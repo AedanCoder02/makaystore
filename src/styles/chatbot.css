@@ -218,6 +218,17 @@
 .sc-form button:hover:not(:disabled) { transform: rotate(-12deg) scale(1.08); }
 .sc-form button:disabled { opacity: 0.4; cursor: default; }
 
+.sc-disclaimer {
+  margin: 0;
+  padding: 0 14px 10px;
+  background: #fff;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: var(--makay-mauve, #A89080);
+  text-align: center;
+}
+.sc-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 @media (max-width: 520px) {
   .sc-root { right: 16px; bottom: 16px; }
   .sc-panel {
