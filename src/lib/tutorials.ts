@@ -379,6 +379,55 @@ export const TUTORIAL_DEFINITIONS: Record<string, Tutorial> = {
     ],
   },
 
+  'studio-tour': {
+    id: 'studio-tour',
+    name: 'Storefront Studio Tour',
+    role: 'admin',
+    steps: [
+      {
+        id: 'step-1',
+        target: '.studio-section-tabs',
+        title: 'Pages and Member Card',
+        description: 'Pages edits the Guacuco site: brand colors, per-page colors, typography and text. Member Card designs the card members see in their profile.',
+        placement: 'bottom',
+        skipAllowed: true,
+      },
+      {
+        id: 'step-2',
+        target: '.studio-page-tabs',
+        title: 'Pick what to edit',
+        description: 'Global Brand sets the palette for the whole site. Every other tab edits one page or homepage section.',
+        placement: 'right',
+        skipAllowed: true,
+      },
+      {
+        id: 'step-3',
+        target: '.studio-iframe-wrap',
+        title: 'Live preview',
+        description: 'Edits show here as you type. Nothing is public until you save.',
+        placement: 'left',
+        skipAllowed: true,
+      },
+      {
+        id: 'step-4',
+        target: '.studio-panel-header',
+        title: 'Save this section',
+        description: 'Save publishes the tab you are on. Empty fields fall back to the default translated text.',
+        placement: 'bottom',
+        skipAllowed: true,
+      },
+      {
+        id: 'step-5',
+        target: '.studio-publish-btn',
+        title: 'Publish all',
+        description: 'Publish All saves every tab at once, including the member card. Changes are live on the site right away.',
+        placement: 'bottom',
+        actionText: 'Got it',
+        skipAllowed: false,
+      },
+    ],
+  },
+
   // ── Seller ───────────────────────────────────────────────────────
   'seller-dashboard-tour': {
     id: 'seller-dashboard-tour',

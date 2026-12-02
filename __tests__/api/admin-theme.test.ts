@@ -6,6 +6,7 @@
 jest.mock('@clerk/nextjs/server', () => ({ auth: jest.fn(), currentUser: jest.fn() }));
 const mockSql: any = jest.fn(() => Promise.resolve([]));
 mockSql.array = jest.fn((v: unknown) => v); // sql.array() for the keys-to-remove list
+mockSql.json = jest.fn((v: unknown) => v);
 jest.mock('@/lib/db', () => ({ __esModule: true, default: mockSql }));
 
 import { auth, currentUser } from '@clerk/nextjs/server';
@@ -83,5 +84,14 @@ describe('PATCH /api/admin/theme', () => {
     const { PATCH } = await import('@/app/api/admin/theme/route');
     const res = await PATCH(makeRequest({ heroTitle: 'x' }));
     expect(res.status).toBe(200);
+  });
+
+  it('returns 500 with a message when the database write fails', async () => {
+    (auth as jest.Mock).mockResolvedValue({ userId: 'user_7' });
+    (currentUser as jest.Mock).mockResolvedValue({ publicMetadata: { role: 'admin' } });
+    mockSql.mockImplementationOnce(() => Promise.reject(new Error('boom')));
+    const { PATCH } = await import('@/app/api/admin/theme/route');
+    const res = await PATCH(makeRequest({ heroTitle: 'x' }));
+    expect(res.status).toBe(500);
   });
 });
