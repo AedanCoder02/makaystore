@@ -51,9 +51,10 @@ function ChatLink({ href, children }: { href: string; children: ReactNode }) {
       }
     } catch { /* not a URL */ }
   }
-  if (internal) return <Link href={internal} className="sc-link">{children}</Link>;
-  if (!/^https?:\/\//.test(href)) return <>{children}</>;
-  return <a href={href} className="sc-link" target="_blank" rel="noopener noreferrer">{children}</a>;
+  if (internal && !internal.startsWith('//')) return <Link href={internal} className="sc-link">{children}</Link>;
+  // Bot replies only link to this site; anything else stays plain text so a
+  // manipulated reply can't hand shoppers a phishing link.
+  return <>{children}</>;
 }
 
 export default function SalesChat() {
