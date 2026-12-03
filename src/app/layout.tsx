@@ -8,7 +8,7 @@ import LenisProvider from "@/components/providers/LenisProvider";
 import MarketingApplier from "@/components/providers/MarketingApplier";
 import NavBar from "@/components/NavBar";
 import StripeProvider from "@/components/StripeProvider";
-import { getSiteSettings, type SiteSettings } from "@/lib/siteSettings";
+import { getSiteSettings } from "@/lib/siteSettings";
 import SiteContentProvider from "@/components/providers/SiteContentProvider";
 import SalesChat from "@/components/SalesChat";
 import { chatbotEnabled } from "@/lib/chatbot";
@@ -59,18 +59,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Only allow CSS custom property names (--makay-*) and safe value chars
-const SAFE_VAR_NAME = /^--makay-[a-z-]+$/;
-const SAFE_VAR_VALUE = /^[a-zA-Z0-9#(),%. /-]+$/;
-
-function themeVarsCss(s: SiteSettings): string {
-  const vars = Object.entries(s)
-    .filter(([k, v]) => SAFE_VAR_NAME.test(k) && SAFE_VAR_VALUE.test(String(v)))
-    .map(([k, v]) => `${k}:${v}`)
-    .join(';');
-  return vars ? `:root{${vars}}` : '';
-}
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -80,14 +68,12 @@ export default async function RootLayout({
   const locale: 'en' | 'es' = cookieStore.get('NEXT_LOCALE')?.value === 'es' ? 'es' : 'en';
   const messages = await getMessages({ locale });
   const siteSettings = await getSiteSettings();
-  const themeVars = themeVarsCss(siteSettings);
 
   return (
     <html
       lang={locale}
       className={`${playfairDisplay.variable} ${montserrat.variable} antialiased`}
     >
-      {themeVars && <style dangerouslySetInnerHTML={{ __html: themeVars }} />}
       <body className="min-h-screen">
         <ClerkProvider>
           <NextIntlClientProvider locale={locale} messages={messages}>

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { LayoutDashboard, Receipt, Package, Boxes, ShoppingBag, Box, Clock, Wand2, RefreshCw, Calendar, Crown, CalendarCheck, PanelLeftClose, PanelLeftOpen, Menu, X } from 'lucide-react';
 import LocationSwitcher from '../LocationSwitcher';
+import { canEditStudio } from '@/lib/studioAccess';
 
 export default function SellerSidebar() {
   const path = usePathname();
@@ -57,9 +58,12 @@ export default function SellerSidebar() {
     { href: '/seller/memberships',        label: t('nav.memberships'), icon: Crown,         key: 'memberships' },
     { href: '/seller/reservations',       label: t('nav.reservations'), icon: CalendarCheck, key: 'reservations' },
   ];
-  const NAV = permissions
+  const NAV = (permissions
     ? ALL_NAV.filter(n => n.key === null || permissions.includes(n.key))
-    : ALL_NAV;
+    : ALL_NAV
+  // Studio saves are limited to admins and accounts granted 'studio'; don't
+  // show the editor to anyone whose saves would all be rejected.
+  ).filter(n => n.key !== 'studio' || canEditStudio(user?.publicMetadata));
 
   return (
     <>
