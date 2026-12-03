@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSiteContent } from '@/components/providers/SiteContentProvider';
 
 interface FormData {
   name: string;
@@ -23,7 +22,6 @@ interface Props {
 export default function ShippingForm({ formData, onChange, onSubmit, loading = false }: Props) {
   const t = useTranslations('checkout');
   const tCommon = useTranslations('common');
-  const { text } = useSiteContent();
 
   // Pre-fill from lead capture form if fields are empty
   useEffect(() => {
@@ -48,7 +46,7 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
 
   return (
     <form onSubmit={handleSubmit} className="shipping-form">
-      <h2>{text('page:checkout:content:shippingTitle', t('shippingInfo'))}</h2>
+      <h2>{t('shippingInfo')}</h2>
 
       <div className="form-group">
         <label htmlFor="name">{t('fullName')}</label>
@@ -125,7 +123,7 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
       </div>
 
       <button type="submit" className="btn-primary" disabled={loading}>
-        {loading ? tCommon('processing') : text('page:checkout:content:continueBtn', t('continueToPayment'))}
+        {loading ? tCommon('processing') : t('continueToPayment')}
       </button>
     </form>
   );

@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import StripePaymentForm from '@/components/StripePaymentForm';
 import { PENDING_REDIRECT_KEY } from '@/components/orders/ClearCartOnReturn';
-import { useSiteContent } from '@/components/providers/SiteContentProvider';
 
 export type PaymentMethod = 'stripe' | 'binance' | 'pago_movil' | 'transferencia' | 'zelle' | 'binance_pay_id';
 
@@ -187,7 +186,6 @@ function ProofInput({ file, onChange }: { file: File | null; onChange: (f: File 
 
 export default function PaymentStep({ total, customer, createOrder, onComplete, onBack }: Props) {
   const t = useTranslations('checkout.pay');
-  const { text } = useSiteContent();
   const [config, setConfig] = useState<PaymentConfig | null>(null);
   const [configError, setConfigError] = useState(false);
   const [entries, setEntries] = useState<PaymentEntry[]>([]);
@@ -426,7 +424,7 @@ export default function PaymentStep({ total, customer, createOrder, onComplete, 
         <>
           <p className="pay-hint"><ShieldCheck size={14} /> {t('proofHint')}</p>
           <button type="button" className="pay-submit" onClick={submitManual} disabled={busy}>
-            {busy ? t('processing') : text('page:checkout:content:placeOrderBtn', t('confirmManual'))}
+            {busy ? t('processing') : t('confirmManual')}
           </button>
         </>
       )}

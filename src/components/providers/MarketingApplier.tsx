@@ -1,25 +1,130 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { useSiteContent } from '@/components/providers/SiteContentProvider';
-import { buildSiteCss, resolvePageId } from '@/lib/pageStyle';
 
-/**
- * Applies the Studio's global brand colors and the current page's color and
- * typography overrides. Reads the settings already loaded by the layout (no
- * extra request, rendered on the server so there is no flash), and inside the
- * Studio preview it also receives unsaved edits through SiteContentProvider.
- */
+// Maps page URL patterns to their editor page IDs
+function resolvePageId(pathname: string): string | null {
+  if (pathname === '/') return 'home';
+  if (pathname === '/products') return 'products';
+  if (pathname.startsWith('/products/')) return 'product-detail';
+  if (pathname === '/checkout') return 'checkout';
+  return null;
+}
+
+// Maps color keys to CSS custom properties
+const COLOR_VAR_MAP: Record<string, string> = {
+  bg:        '--makay-premium-cream',
+  sectionBg: '--makay-sand-cream',
+  primary:   '--makay-peachy-rose',
+  accent:    '--makay-soft-coral',
+  text:      '--makay-dark-navy',
+  muted:     '--makay-mauve',
+};
+
+// Maps typography keys to CSS custom properties
+const TYPO_VAR_MAP: Record<string, string> = {
+  headingFont:    '--mkt-heading-font',
+  headingScale:   '--mkt-heading-scale',
+  bodySize:       '--mkt-body-size',
+  letterSpacing:  '--mkt-letter-spacing',
+};
+
+const FONT_VALUES: Record<string, string> = {
+  playfair:   "'Playfair Display', Georgia, serif",
+  montserrat: "'Montserrat', sans-serif",
+  georgia:    'Georgia, "Times New Roman", serif',
+  system:     'system-ui, -apple-system, sans-serif',
+};
+
+const SCALE_VALUES: Record<string, string> = {
+  xs: '0.82', sm: '0.92', md: '1.0', lg: '1.12', xl: '1.28',
+};
+
+const BODY_SIZE_VALUES: Record<string, string> = {
+  sm: '0.9rem', md: '1rem', lg: '1.1rem',
+};
+
+const LETTER_SPACING_VALUES: Record<string, string> = {
+  tight: '-0.01em', normal: '0.02em', wide: '0.08em',
+};
+
 export default function MarketingApplier() {
   const pathname = usePathname();
-  const { get } = useSiteContent();
-  const { css, fonts } = useMemo(() => buildSiteCss(get, resolvePageId(pathname)), [get, pathname]);
 
-  return (
-    <>
-      {fonts.map(href => <link key={href} rel="stylesheet" href={href} />)}
-      {css && <style id="mkt-studio-vars" dangerouslySetInnerHTML={{ __html: css }} />}
-    </>
-  );
+  // On every navigation: re-apply global brand colors + page-specific overrides from one fetch
+  useEffect(() => {
+    const pageId = resolvePageId(pathname);
+
+    // Remove stale page overrides
+    const existingPage = document.getElementById('mkt-page-vars');
+    if (existingPage) existingPage.remove();
+
+    fetch('/api/theme')
+      .then(r => r.json())
+      .then((settings: Record<string, string>) => {
+        // ── Global CSS vars (preset colors) ──
+        const globalParts: string[] = [];
+        Object.entries(settings).forEach(([k, v]) => {
+          if (k.startsWith('--makay-') && !k.includes(':')) globalParts.push(`${k}:${v}`);
+        });
+        if (globalParts.length) {
+          let el = document.getElementById('mkt-global-vars') as HTMLStyleElement | null;
+          if (!el) { el = document.createElement('style'); el.id = 'mkt-global-vars'; document.head.appendChild(el); }
+          el.textContent = `:root{${globalParts.join(';')}}`;
+        }
+
+        // ── Page-specific color + typography overrides ──
+        if (!pageId) return;
+        const colorVars: string[] = [];
+        const typoVars:  string[] = [];
+
+        Object.entries(settings).forEach(([key, value]) => {
+          const colorMatch = key.match(new RegExp(`^page:${pageId}:colors:(.+)$`));
+          if (colorMatch) {
+            const cssVar = COLOR_VAR_MAP[colorMatch[1]];
+            if (cssVar) colorVars.push(`${cssVar}:${value}`);
+            return;
+          }
+
+          const typoMatch = key.match(new RegExp(`^page:${pageId}:typography:(.+)$`));
+          if (typoMatch) {
+            const tKey = typoMatch[1];
+            const cssVar = TYPO_VAR_MAP[tKey];
+            if (!cssVar) return;
+            let cssValue = value;
+            if (tKey === 'headingFont') {
+              if (value === 'custom') {
+                const customName = settings[key.replace('headingFont', 'headingFontCustomName')];
+                if (customName) {
+                  const linkId = `gf-${customName.replace(/\s+/g, '-')}`;
+                  if (!document.getElementById(linkId)) {
+                    const link = document.createElement('link');
+                    link.id = linkId; link.rel = 'stylesheet';
+                    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(customName)}:wght@400;600;700&display=swap`;
+                    document.head.appendChild(link);
+                  }
+                  cssValue = `'${customName}', sans-serif`;
+                } else { cssValue = FONT_VALUES['playfair']; }
+              } else {
+                cssValue = FONT_VALUES[value] ?? value;
+              }
+            }
+            if (tKey === 'headingScale')  cssValue = SCALE_VALUES[value]  ?? value;
+            if (tKey === 'bodySize')      cssValue = BODY_SIZE_VALUES[value]   ?? value;
+            if (tKey === 'letterSpacing') cssValue = LETTER_SPACING_VALUES[value] ?? value;
+            typoVars.push(`${cssVar}:${cssValue}`);
+          }
+        });
+
+        if (colorVars.length === 0 && typoVars.length === 0) return;
+        const style = document.createElement('style');
+        style.id = 'mkt-page-vars';
+        style.textContent = `:root{${[...colorVars, ...typoVars].join(';')}}`;
+        document.head.appendChild(style);
+      })
+      .catch(() => {});
+  }, [pathname]);
+
+  return null;
 }

@@ -12,10 +12,6 @@ import { useTutorialStore } from '@/stores/tutorialStore';
 import { useTutorialOverlay } from '@/hooks/useTutorialOverlay';
 import { HERO_KEYS, HERO_DEFAULTS } from '@/lib/heroStyle';
 import { STUDIO_PREVIEW_MESSAGE } from '@/components/providers/SiteContentProvider';
-import {
-  FONT_OPTIONS, SCALE_OPTIONS, BODY_SIZE_OPTIONS, LETTER_SPACING_OPTIONS, TYPOGRAPHY_DEFAULTS,
-  isHex, isFontName, googleFontHref,
-} from '@/lib/pageStyle';
 import { CardCanvas, type CardLayout, type CardColors, DEFAULT_CARD_LAYOUT, DEFAULT_CARD_COLORS, CARD_TEMPLATES, ELEMENT_LABELS, mergeLayout } from '@/components/CardDesigner';
 
 // ── Brand presets ──────────────────────────────────────────────────────────
@@ -40,26 +36,38 @@ const COLOR_LABELS: Record<string, string> = {
   '--makay-dark-navy':     'Body text & dark elements',
   '--makay-mauve':         'Secondary / muted text',
 };
+const DEFAULT_SCROLL_COLORS = ['#FFF8F0','#F5EFE5','#FFFFFF','#FFF8F0','#F5EFE5','#FFF8F0','#F5EFE5'];
+const SECTION_NAMES = ['Hero','Featured Collection','Why Makay','Testimonials','How It Works','Categories','Newsletter'];
 
 // ── Pages ─────────────────────────────────────────────────────────────────
-// sectionOnly: a homepage section, not a page. Only its text/images are
-// editable; page colors and typography apply to whole pages.
-const PAGES: { id: string; label: string; icon: typeof Globe; src: string; sectionOnly?: boolean }[] = [
+const PAGES = [
   { id: 'global',         label: 'Global Brand',   icon: Globe2,      src: '/'           },
   { id: 'home',           label: 'Home',            icon: Globe,       src: '/'           },
-  { id: 'events',         label: 'Events Section',  icon: Calendar,    src: '/#events',      sectionOnly: true },
-  { id: 'memberships',    label: 'Memberships',     icon: Crown,       src: '/#memberships', sectionOnly: true },
+  { id: 'events',         label: 'Events Section',  icon: Calendar,    src: '/#events'      },
+  { id: 'memberships',    label: 'Memberships',     icon: Crown,       src: '/#memberships' },
   { id: 'products',       label: 'Products',        icon: ShoppingBag, src: '/products'   },
-  { id: 'product-detail', label: 'Product Detail',  icon: Package,     src: '/products'   }, // replaced by a real product on load
-  { id: 'checkout',       label: 'Checkout',        icon: CreditCard,  src: '/checkout'   },
+  { id: 'product-detail', label: 'Product Detail',  icon: Package,     src: '/products/1' },
+  { id: 'checkout',       label: 'Checkout',        icon: CreditCard,  src: '/cart'       },
 ];
-// Page overrides start empty and inherit the global brand color until set.
+const FONT_OPTIONS = [
+  { id: 'playfair',   label: 'Playfair Display', value: "'Playfair Display', Georgia, serif" },
+  { id: 'montserrat', label: 'Montserrat',        value: "'Montserrat', sans-serif" },
+  { id: 'georgia',    label: 'Georgia',           value: 'Georgia, serif' },
+  { id: 'system',     label: 'System UI',         value: 'system-ui, sans-serif' },
+  { id: 'custom',     label: '+ Google Font personalizada', value: '' },
+];
+const SCALE_OPTIONS = [
+  {id:'xs',label:'XS',value:'0.82'},{id:'sm',label:'SM',value:'0.92'},{id:'md',label:'MD',value:'1.0'},
+  {id:'lg',label:'LG',value:'1.12'},{id:'xl',label:'XL',value:'1.28'},
+];
+const BODY_SIZE_OPTIONS = [{id:'sm',label:'Small',value:'0.9rem'},{id:'md',label:'Medium',value:'1rem'},{id:'lg',label:'Large',value:'1.1rem'}];
+const LETTER_SPACING_OPTIONS = [{id:'tight',label:'Tight',value:'-0.01em'},{id:'normal',label:'Normal',value:'0.02em'},{id:'wide',label:'Wide',value:'0.08em'}];
 const PAGE_COLOR_CONTROLS = [
-  { key: 'bg',        label: 'Page Background',   cssVar: '--makay-premium-cream' },
-  { key: 'sectionBg', label: 'Section Background', cssVar: '--makay-sand-cream'    },
-  { key: 'primary',   label: 'Primary / Buttons',  cssVar: '--makay-peachy-rose'   },
-  { key: 'text',      label: 'Body Text',           cssVar: '--makay-dark-navy'     },
-  { key: 'muted',     label: 'Muted / Labels',      cssVar: '--makay-mauve'         },
+  { key: 'bg',        label: 'Page Background',   cssVar: '--makay-premium-cream', default: '#FFF8F0' },
+  { key: 'sectionBg', label: 'Section Background', cssVar: '--makay-sand-cream',    default: '#F5EFE5' },
+  { key: 'primary',   label: 'Primary / Buttons',  cssVar: '--makay-peachy-rose',   default: '#D4A574' },
+  { key: 'text',      label: 'Body Text',           cssVar: '--makay-dark-navy',     default: '#2C2C2C' },
+  { key: 'muted',     label: 'Muted / Labels',      cssVar: '--makay-mauve',         default: '#A89080' },
 ];
 const CONTENT_FIELDS: Record<string, {key:string;label:string;type:'text'|'textarea'|'image'|'video';placeholder:string}[]> = {
   home: [
@@ -128,10 +136,10 @@ const CONTENT_FIELDS: Record<string, {key:string;label:string;type:'text'|'texta
     { key:'relatedTitle',label:'Related Products',      type:'text', placeholder:'You May Also Like' },
   ],
   checkout: [
-    { key:'shippingTitle',label:'Shipping Section Title',      type:'text', placeholder:'Shipping Info'       },
-    { key:'continueBtn',  label:'Continue to Payment Button',  type:'text', placeholder:'Continue to Payment' },
-    { key:'summaryTitle', label:'Order Summary Title',         type:'text', placeholder:'Order Summary'       },
-    { key:'placeOrderBtn',label:'Confirm Payment Button',      type:'text', placeholder:'Confirm payment'     },
+    { key:'pageTitle',    label:'Checkout Title',         type:'text', placeholder:'Checkout'      },
+    { key:'shippingTitle',label:'Shipping Section Title', type:'text', placeholder:'Shipping Info' },
+    { key:'summaryTitle', label:'Order Summary Title',    type:'text', placeholder:'Order Summary' },
+    { key:'placeOrderBtn',label:'Place Order Button',     type:'text', placeholder:'Place Order'   },
   ],
   events: [
     { key:'bg_image',   label:'Background Image',       type:'image',    placeholder:'https://...' },
@@ -155,30 +163,31 @@ const CONTENT_FIELDS: Record<string, {key:string;label:string;type:'text'|'texta
   ],
 };
 
-interface PageState { colors: Record<string,string>; typography: Record<string,string>; content: Record<string,string>; }
-// Everything starts empty: an empty color inherits the global brand, an empty
-// typography option uses the site default, and an empty text field falls back
-// to the translated copy. Only real overrides are saved.
-function makeDefaultPage(): PageState {
-  return { colors: {}, typography: {}, content: {} };
-}
-const typo = (ps: PageState, k: string) => ps.typography[k] || TYPOGRAPHY_DEFAULTS[k];
+// Maps content field keys to the CSS selector of the live element they control on the storefront.
+// Only fields with a known, stable selector can be live-previewed inline — everything else still
+// works, it just requires a real save + preview reload to show up.
+const CONTENT_SELECTORS: Record<string, Record<string,string>> = {
+  home: {
+    heroTitle:        '.hero-headline',
+    heroSubtitle:      '.hero-subheadline',
+    ctaText:            '.hero-cta-inner',
+    featuredTitle:     '.featured-heading',
+    featuredSubtitle: '.featured-subtitle',
+  },
+};
 
-/** Settings patch for one page; null deletes a key so the page falls back. */
-function pagePatch(pid: string, ps: PageState): Record<string,string|null> {
-  const patch: Record<string,string|null> = {};
-  const sectionOnly = PAGES.find(p => p.id === pid)?.sectionOnly;
-  if (!sectionOnly) {
-    PAGE_COLOR_CONTROLS.forEach(c => { patch[`page:${pid}:colors:${c.key}`] = isHex(ps.colors[c.key]) ? ps.colors[c.key] : null; });
-    Object.keys(TYPOGRAPHY_DEFAULTS).forEach(k => {
-      const v = ps.typography[k];
-      patch[`page:${pid}:typography:${k}`] = v && v !== TYPOGRAPHY_DEFAULTS[k] ? v : null;
-    });
-    const custom = ps.typography.headingFontCustomName;
-    patch[`page:${pid}:typography:headingFontCustomName`] = ps.typography.headingFont === 'custom' && isFontName(custom) ? custom.trim() : null;
-  }
-  Object.entries(ps.content).forEach(([k, v]) => { patch[`page:${pid}:content:${k}`] = v && v.trim() ? v : null; });
-  return patch;
+interface PageState { colors: Record<string,string>; typography: Record<string,string>; content: Record<string,string>; }
+function makeDefaultPage(pageId?: string): PageState {
+  // Content starts empty: an empty field falls back to the site's translated
+  // text. (Pre-filling English placeholders used to save them over the
+  // Spanish copy the first time anyone pressed Save.)
+  void pageId;
+  const content: Record<string,string> = {};
+  return {
+    colors: Object.fromEntries(PAGE_COLOR_CONTROLS.map(c=>[c.key,c.default])),
+    typography: { headingFont:'playfair', headingScale:'md', bodySize:'md', letterSpacing:'normal' },
+    content,
+  };
 }
 
 // Imported from CardDesigner: ELEMENT_LABELS covers all keys including custom1/2/3
@@ -186,12 +195,14 @@ const CARD_ELEMENT_LABELS = ELEMENT_LABELS;
 
 type StudioSection = 'pages' | 'card';
 type PageSubTab = 'colors' | 'typography' | 'content';
+type GlobalSubTab = 'brand' | 'scroll';
 type SaveState = 'idle' | 'saving' | 'saved';
 
 export default function StudioEditor() {
   const [section, setSection] = useState<StudioSection>('pages');
   const [activePage, setActivePage] = useState('global');
   const [pageSubTab, setPageSubTab] = useState<PageSubTab>('colors');
+  const [globalSubTab, setGlobalSubTab] = useState<GlobalSubTab>('brand');
   const [brandSubSection, setBrandSubSection] = useState<'presets'|'custom'>('presets');
 
   // Brand colors (global)
@@ -199,10 +210,11 @@ export default function StudioEditor() {
   const [colors, setColors] = useState<Record<string,string>>(
     Object.keys(COLOR_LABELS).reduce((a,k) => ({ ...a, [k]: PRESETS['makay-default'][k] }), {})
   );
+  const [scrollColors, setScrollColors] = useState<string[]>(DEFAULT_SCROLL_COLORS);
 
   // Per-page states
   const [pageStates, setPageStates] = useState<Record<string,PageState>>(
-    Object.fromEntries(PAGES.filter(p=>p.id!=='global').map(p=>[p.id, makeDefaultPage()]))
+    Object.fromEntries(PAGES.filter(p=>p.id!=='global').map(p=>[p.id, makeDefaultPage(p.id)]))
   );
 
   // Card
@@ -214,15 +226,11 @@ export default function StudioEditor() {
   // Preview (iframe)
   const [iframeReady, setIframeReady] = useState(false);
   const [previewSrc, setPreviewSrc] = useState('/');
-  const [productDetailSrc, setProductDetailSrc] = useState('/products');
-  const pageSrc = (id: string) => id === 'product-detail' ? productDetailSrc : (PAGES.find(p => p.id === id)?.src ?? '/');
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
 
   // Save states
   const [saves, setSaves] = useState<Record<string,SaveState>>({});
-  // Saving before the stored settings load would delete overrides it hasn't seen.
-  const [loadState, setLoadState] = useState<'loading'|'ready'|'error'>('loading');
 
   // Which language the text fields edit: both (neutral key), or one language
   // only (key@es / key@en), which wins over the neutral value on the site.
@@ -236,25 +244,22 @@ export default function StudioEditor() {
   const heroPatch = () => Object.fromEntries(Object.entries(heroStyle).map(([k, v]) => [k, v === '' ? null : v]));
 
   const tutorialStore = useTutorialStore();
-  const tutorialUI = useTutorialOverlay('studio-tour');
+  const tutorialUI = useTutorialOverlay('theme-editor-tour');
 
   // ── Load settings ──────────────────────────────────────────────────────
   useEffect(() => {
-    fetch('/api/theme', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((data: Record<string,string>) => {
+    fetch('/api/theme').then(r=>r.json()).then((data: Record<string,string>) => {
       const loaded: Record<string,string> = {};
-      Object.keys(COLOR_LABELS).forEach(k => { if (isHex(data[k])) loaded[k] = data[k]; });
-      if (Object.keys(loaded).length) {
-        setColors(c => ({ ...c, ...loaded }));
-        const match = Object.entries(PRESETS).find(([, p]) => Object.keys(COLOR_LABELS).every(k => (loaded[k] ?? '').toLowerCase() === p[k].toLowerCase()));
-        setActivePreset(match ? match[0] : '');
-      }
+      Object.keys(COLOR_LABELS).forEach(k => { if (data[k]) loaded[k] = data[k]; });
+      if (Object.keys(loaded).length) setColors(c => ({ ...c, ...loaded }));
+      if (data['--scroll-colors']) { try { setScrollColors(JSON.parse(data['--scroll-colors'])); } catch {} }
       if (data['card_layout']) { try { setCardLayout(mergeLayout(JSON.parse(data['card_layout']))); } catch {} }
       if (data['card_colors']) { try { setCardColors(JSON.parse(data['card_colors'])); } catch {} }
       setHeroStyle(Object.fromEntries(Object.entries(data).filter(([k]) => k.startsWith('page:home:hero:'))));
       setPageStates(prev => {
         const next = { ...prev };
         PAGES.filter(p=>p.id!=='global').forEach(({ id: pid }) => {
-          const ps = makeDefaultPage();
+          const ps = makeDefaultPage(pid);
           Object.entries(data).forEach(([k, v]) => {
             const cm = k.match(new RegExp(`^page:${pid}:colors:(.+)$`));    if (cm) { ps.colors[cm[1]] = v; return; }
             const tm = k.match(new RegExp(`^page:${pid}:typography:(.+)$`)); if (tm) { ps.typography[tm[1]] = v; return; }  // includes headingFontCustomName
@@ -264,40 +269,51 @@ export default function StudioEditor() {
         });
         return next;
       });
-      setLoadState('ready');
-    }).catch(() => setLoadState('error'));
-    // Product Detail previews a real product (ids are not sequential numbers).
-    fetch('/api/products').then(r => r.ok ? r.json() : []).then((list: { id?: string|number }[]) => {
-      const id = Array.isArray(list) ? list.find(p => p?.id != null)?.id : undefined;
-      if (id != null) setProductDetailSrc(`/products/${encodeURIComponent(String(id))}`);
     }).catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!tutorialStore.isCompleted('studio-tour') && !tutorialStore.currentTutorial) {
-      tutorialStore.showTutorial('studio-tour');
+    if (!tutorialStore.isCompleted('theme-editor-tour') && !tutorialStore.currentTutorial) {
+      tutorialStore.showTutorial('theme-editor-tour');
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Live preview: post every unsaved edit (brand colors, page colors and
-  // typography, text, hero style) to the site in the iframe.
-  // SiteContentProvider there merges them and the site re-renders; '' means
-  // "unset", so cleared fields fall back exactly as they will once saved.
-  const allPatch = useCallback((): Record<string,string|null> => {
-    const patch: Record<string,string|null> = { ...colors };
-    PAGES.filter(p => p.id !== 'global').forEach(({ id: pid }) => Object.assign(patch, pagePatch(pid, pageStates[pid] ?? makeDefaultPage())));
-    Object.assign(patch, Object.fromEntries(Object.entries(heroStyle).map(([k, v]) => [k, v === '' ? null : v])));
+  // ── Iframe style injection ─────────────────────────────────────────────
+  const injectStyles = useCallback((ps: PageState) => {
+    try {
+      const doc = iframeRef.current?.contentDocument;
+      if (!doc?.head) return;
+      let style = doc.getElementById('studio-vars') as HTMLStyleElement | null;
+      if (!style) { style = doc.createElement('style'); style.id = 'studio-vars'; doc.head.appendChild(style); }
+      const parts: string[] = [];
+      PAGE_COLOR_CONTROLS.forEach(ctrl => { parts.push(`${ctrl.cssVar}:${ps.colors[ctrl.key] ?? ctrl.default}`); });
+      const fontVal = FONT_OPTIONS.find(f=>f.id===ps.typography.headingFont)?.value;
+      if (fontVal) parts.push(`--mkt-heading-font:${fontVal}`);
+      const scaleVal = SCALE_OPTIONS.find(s=>s.id===ps.typography.headingScale)?.value;
+      if (scaleVal) parts.push(`--mkt-heading-scale:${scaleVal}`);
+      style.textContent = `:root{${parts.join(';')}}`;
+    } catch {}
+  }, []);
+
+  // ── Live preview: post unsaved text + hero style to the site in the iframe.
+  // SiteContentProvider there re-renders with them (no DOM patching).
+  const contentPatch = useCallback((pageId: string, ps: PageState): Record<string,string|null> => {
+    const patch: Record<string,string|null> = {};
+    Object.entries(ps.content).forEach(([k, v]) => { patch[`page:${pageId}:content:${k}`] = v ? v : null; });
     return patch;
-  }, [colors, pageStates, heroStyle]);
+  }, []);
 
   const postPreview = useCallback(() => {
     const win = iframeRef.current?.contentWindow;
     if (!win || activePage === 'global') return;
+    const ps = pageStates[activePage] ?? makeDefaultPage();
     const settings: Record<string,string> = {};
-    Object.entries(allPatch()).forEach(([k, v]) => { settings[k] = v ?? ''; });
+    // Send empty strings for cleared fields so the preview falls back too.
+    Object.entries(contentPatch(activePage, ps)).forEach(([k, v]) => { settings[k] = v ?? ''; });
+    if (activePage === 'home') Object.assign(settings, heroStyle);
     win.postMessage({ type: STUDIO_PREVIEW_MESSAGE, settings }, window.location.origin);
-  }, [activePage, allPatch]);
+  }, [activePage, pageStates, heroStyle, contentPatch]);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -307,17 +323,29 @@ export default function StudioEditor() {
     return () => window.removeEventListener('message', onMsg);
   }, [postPreview]);
 
-  useEffect(() => {
-    if (activePage !== 'global') {
-      setPreviewSrc(pageSrc(activePage));
-      setIframeReady(false);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePage, productDetailSrc]);
+  // ── Force a real reload so persisted DB content is refetched ────────────
+  const reloadPreview = useCallback(() => {
+    const el = iframeRef.current;
+    if (!el) return;
+    setIframeReady(false);
+    try { el.contentWindow?.location.reload(); } catch { el.src = el.src; }
+  }, []);
 
   useEffect(() => {
-    if (iframeReady) postPreview();
-  }, [iframeReady, postPreview]);
+    if (activePage !== 'global') {
+      const src = PAGES.find(p=>p.id===activePage)?.src ?? '/';
+      setPreviewSrc(src);
+      setIframeReady(false);
+    }
+  }, [activePage]);
+
+  useEffect(() => {
+    if (iframeReady && activePage !== 'global') {
+      const ps = pageStates[activePage] ?? makeDefaultPage();
+      injectStyles(ps);
+      postPreview();
+    }
+  }, [pageStates, activePage, iframeReady, injectStyles, postPreview]);
 
   // ── Save helpers ───────────────────────────────────────────────────────
   const setSaveState = (key: string, state: SaveState) => {
@@ -326,96 +354,91 @@ export default function StudioEditor() {
   };
 
   const [saveError, setSaveError] = useState('');
-  const showError = (msg: string) => {
-    setSaveError(msg);
-    setTimeout(() => setSaveError(''), 4500);
-  };
-
-  // Half-typed hex values would be saved as broken colors; stop and say which.
-  const badColor = (entries: [string, string | null | undefined][]) =>
-    entries.find(([, v]) => v != null && v !== '' && !isHex(v))?.[0];
 
   // The API merges on the server; send only what changed. null deletes a key.
-  const patchSettings = async (patch: Record<string,string|null>, verb = 'guardar'): Promise<boolean> => {
-    if (loadState !== 'ready') { showError('Settings have not loaded yet. Reload the page and try again.'); return false; }
-    try {
-      const res = await fetch('/api/admin/theme', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patch),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        showError(body.error ?? `Error ${res.status} al ${verb}`);
-        return false;
-      }
-      return true;
-    } catch {
-      showError(`Sin conexión: no se pudo ${verb}`);
+  const patchSettings = async (patch: Record<string,string|null>): Promise<boolean> => {
+    const res = await fetch('/api/admin/theme', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setSaveError(body.error ?? `Error ${res.status} al guardar`);
+      setTimeout(() => setSaveError(''), 3500);
       return false;
     }
+    return true;
   };
 
-  // Force a real reload so the saved settings are rendered by the server.
-  const reloadPreview = () => {
-    const el = iframeRef.current;
-    if (!el) return;
-    setIframeReady(false);
-    try { el.contentWindow?.location.reload(); } catch { el.src = el.src; }
+  const saveBrand = async () => {
+    setSaveState('global', 'saving');
+    const ok = await patchSettings(colors);
+    setSaveState('global', ok ? 'saved' : 'idle');
   };
 
-  const run = async (key: string, patch: Record<string,string|null> | null, verb?: string) => {
-    if (!patch) return;
+  const saveScroll = async () => {
+    setSaveState('scroll', 'saving');
+    const ok = await patchSettings({ '--scroll-colors': JSON.stringify(scrollColors) });
+    setSaveState('scroll', ok ? 'saved' : 'idle');
+  };
+
+  const saveCard = async () => {
+    setSaveState('card', 'saving');
+    const ok = await patchSettings({ card_layout: JSON.stringify(cardLayout), card_colors: JSON.stringify(cardColors) });
+    setSaveState('card', ok ? 'saved' : 'idle');
+  };
+
+  const saveCurrentPage = async () => {
+    const key = `page-${activePage}`;
     setSaveState(key, 'saving');
-    const ok = await patchSettings(patch, verb);
+    const ps = pageStates[activePage] ?? makeDefaultPage();
+    const patch: Record<string,string|null> = {};
+    PAGE_COLOR_CONTROLS.forEach(c => { patch[`page:${activePage}:colors:${c.key}`] = ps.colors[c.key] ?? c.default; });
+    patch[`page:${activePage}:typography:headingFont`]           = ps.typography.headingFont;
+    patch[`page:${activePage}:typography:headingFontCustomName`] = ps.typography.headingFontCustomName ?? '';
+    patch[`page:${activePage}:typography:headingScale`]          = ps.typography.headingScale;
+    patch[`page:${activePage}:typography:bodySize`]              = ps.typography.bodySize;
+    patch[`page:${activePage}:typography:letterSpacing`]         = ps.typography.letterSpacing;
+    Object.assign(patch, contentPatch(activePage, ps));
+    if (activePage === 'home') Object.assign(patch, heroPatch());
+    const ok = await patchSettings(patch);
     setSaveState(key, ok ? 'saved' : 'idle');
-    if (ok && activePage !== 'global' && section === 'pages') reloadPreview();
-  };
-
-  const brandPatch = () => {
-    const bad = badColor(Object.entries(colors));
-    if (bad) { showError(`Color inválido: ${COLOR_LABELS[bad] ?? bad}`); return null; }
-    return { ...colors };
-  };
-  const cardPatch = () => {
-    const bad = badColor(['bg_from','bg_to','text','accent'].map(k => [k, String(cardColors[k as keyof CardColors] ?? '')]));
-    if (bad) { showError(`Color inválido en la tarjeta: ${bad}`); return null; }
-    return { card_layout: JSON.stringify(cardLayout), card_colors: JSON.stringify(cardColors) };
-  };
-  const pagePatchChecked = (pid: string) => {
-    const ps = pageStates[pid] ?? makeDefaultPage();
-    const bad = badColor(Object.entries(ps.colors));
-    if (bad) { showError(`Color inválido en ${PAGES.find(p => p.id === pid)?.label}: ${PAGE_COLOR_CONTROLS.find(c => c.key === bad)?.label ?? bad}`); return null; }
-    if (ps.typography.headingFont === 'custom' && !isFontName(ps.typography.headingFontCustomName)) {
-      showError('Escribe el nombre de la Google Font (solo letras, números y espacios)'); return null;
-    }
-    return pagePatch(pid, ps);
-  };
-
-  const saveBrand = () => run('global', brandPatch());
-  const saveCard = () => run('card', cardPatch());
-  const saveCurrentPage = () => {
-    const patch = pagePatchChecked(activePage);
-    if (patch && activePage === 'home') Object.assign(patch, heroPatch());
-    return run(`page-${activePage}`, patch);
+    if (ok && activePage !== 'global') reloadPreview();
   };
 
   const publishAll = async () => {
-    const brand = brandPatch(); if (!brand) return;
-    const card = cardPatch(); if (!card) return;
-    const patch: Record<string,string|null> = { ...brand, ...card };
-    for (const { id: pid } of PAGES.filter(p => p.id !== 'global')) {
-      const pp = pagePatchChecked(pid); if (!pp) return;
-      Object.assign(patch, pp);
+    setSaveState('all', 'saving');
+    const patch: Record<string,string|null> = { ...colors, ...heroPatch(), '--scroll-colors': JSON.stringify(scrollColors), card_layout: JSON.stringify(cardLayout), card_colors: JSON.stringify(cardColors) };
+    PAGES.filter(p=>p.id!=='global').forEach(({ id: pid }) => {
+      const ps = pageStates[pid] ?? makeDefaultPage();
+      PAGE_COLOR_CONTROLS.forEach(c => { patch[`page:${pid}:colors:${c.key}`] = ps.colors[c.key] ?? c.default; });
+      patch[`page:${pid}:typography:headingFont`]           = ps.typography.headingFont;
+      patch[`page:${pid}:typography:headingFontCustomName`] = ps.typography.headingFontCustomName ?? '';
+      patch[`page:${pid}:typography:headingScale`]          = ps.typography.headingScale;
+      patch[`page:${pid}:typography:bodySize`]              = ps.typography.bodySize;
+      patch[`page:${pid}:typography:letterSpacing`]         = ps.typography.letterSpacing;
+      Object.assign(patch, contentPatch(pid, ps));
+    });
+    const res = await fetch('/api/admin/theme', {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setSaveError(body.error ?? `Error ${res.status} al publicar`);
+      setTimeout(() => setSaveError(''), 3500);
+      setSaveState('all', 'idle');
+    } else {
+      setSaveState('all', 'saved');
+      if (activePage !== 'global') reloadPreview();
     }
-    Object.assign(patch, heroPatch());
-    return run('all', patch, 'publicar');
   };
 
   const SaveBtn = ({ id, onClick }: { id: string; onClick: () => void }) => {
     const state = saves[id] ?? 'idle';
     return (
-      <button className="studio-save-btn" onClick={onClick} disabled={state === 'saving' || loadState !== 'ready'}>
+      <button className="studio-save-btn" onClick={onClick} disabled={state === 'saving'}>
         {state === 'saving' && <Loader size={13} className="studio-spin" />}
         {state === 'saved'  && <Check size={13} />}
         {state === 'saved' ? 'Saved' : state === 'saving' ? 'Saving…' : 'Save'}
@@ -424,12 +447,10 @@ export default function StudioEditor() {
   };
 
   const applyPreset = (key: string) => {
-    setColors({ ...PRESETS[key] });
+    setColors(PRESETS[key]);
     setActivePreset(key);
+    Object.entries(PRESETS[key]).forEach(([k,v]) => document.documentElement.style.setProperty(k,v));
   };
-  const currentPage = PAGES.find(p => p.id === activePage);
-  const sectionOnly = !!currentPage?.sectionOnly;
-  const subTab: PageSubTab = sectionOnly ? 'content' : pageSubTab;
 
   const current = pageStates[activePage] ?? makeDefaultPage();
   const updatePageColor = (k: string, v: string) =>
@@ -444,12 +465,7 @@ export default function StudioEditor() {
   return (
     <div className="studio-root">
       {tutorialUI}
-      {saveError && <div className="admin-toast" role="alert" style={{ background: '#ef4444', position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999 }}>{saveError}</div>}
-      {loadState === 'error' && (
-        <div className="admin-toast" role="alert" style={{ background: '#ef4444', position: 'fixed', bottom: '1rem', right: '1rem', zIndex: 9999 }}>
-          No se pudieron cargar los ajustes guardados. Guardar está desactivado para no borrar nada. Recarga la página.
-        </div>
-      )}
+      {saveError && <div className="admin-toast" style={{ background: '#ef4444', position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999 }}>{saveError}</div>}
 
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <div className="studio-topbar">
@@ -480,16 +496,16 @@ export default function StudioEditor() {
         </nav>
 
         <div className="studio-topbar-right">
-          <button className="studio-btn-ghost" onClick={() => tutorialStore.showTutorial('studio-tour')} aria-label="Show Studio tour" title="Studio tour">
+          <button className="studio-btn-ghost" onClick={() => tutorialStore.showTutorial('theme-editor-tour')}>
             <HelpCircle size={15} />
           </button>
           {section === 'pages' && activePage !== 'global' && (
             <>
-              <a href={pageSrc(activePage)} target="_blank" rel="noreferrer" className="studio-btn-ghost" title="Preview this edit on Guacuco">
+              <a href={PAGES.find(p=>p.id===activePage)?.src ?? '/'} target="_blank" rel="noreferrer" className="studio-btn-ghost" title="Preview this edit on Guacuco">
                 <ExternalLink size={14} /> Preview Guacuco
               </a>
               <a
-                href={`https://marina.makaybeachclub.com${activePage === 'product-detail' ? '/products' : pageSrc(activePage)}`}
+                href={`https://marina.makaybeachclub.com${PAGES.find(p=>p.id===activePage)?.src ?? '/'}`}
                 target="_blank"
                 rel="noreferrer"
                 className="studio-btn-ghost"
@@ -502,7 +518,7 @@ export default function StudioEditor() {
           <button
             className={`studio-publish-btn${allSaveState === 'saved' ? ' saved' : ''}`}
             onClick={publishAll}
-            disabled={allSaveState === 'saving' || loadState !== 'ready'}
+            disabled={allSaveState === 'saving'}
           >
             {allSaveState === 'saving' && <Loader size={14} className="studio-spin" />}
             {allSaveState === 'saved'  && <Check size={14} />}
@@ -529,7 +545,7 @@ export default function StudioEditor() {
                       <button
                         key={p.id}
                         className={`studio-page-tab${activePage === p.id ? ' active' : ''}`}
-                        onClick={() => setActivePage(p.id)}
+                        onClick={() => { setActivePage(p.id); if (p.id !== 'global') setPreviewSrc(p.src); }}
                       >
                         <Icon size={12} /> {p.label}
                       </button>
@@ -545,8 +561,13 @@ export default function StudioEditor() {
                       <SaveBtn id="global" onClick={saveBrand} />
                     </div>
 
-                    <p className="studio-hint">The palette for the whole Guacuco site. Pages can override some of these colors in their own Colors tab.</p>
-                    {(
+                    {/* Brand / Scroll sub-tabs */}
+                    <div className="studio-subtabs" style={{ marginBottom: '1rem' }}>
+                      <button className={`studio-subtab${globalSubTab==='brand'?' active':''}`} onClick={() => setGlobalSubTab('brand')}>Brand Colors</button>
+                      <button className={`studio-subtab${globalSubTab==='scroll'?' active':''}`} onClick={() => setGlobalSubTab('scroll')}>Scroll Colors</button>
+                    </div>
+
+                    {globalSubTab === 'brand' && (
                       <>
                         <div className="studio-subtabs" style={{ marginBottom: '0.75rem' }}>
                           <button className={`studio-subtab${brandSubSection==='presets'?' active':''}`} onClick={() => setBrandSubSection('presets')}>Presets</button>
@@ -575,12 +596,14 @@ export default function StudioEditor() {
                               <div key={key} className="studio-color-row">
                                 <label className="studio-color-label">{label}</label>
                                 <div className="studio-color-inputs">
-                                  <input type="color" aria-label={label} value={isHex(colors[key]) && colors[key].length === 7 ? colors[key] : '#000000'} onChange={e => {
-                                    setColors(c => ({ ...c, [key]: e.target.value })); setActivePreset('');
+                                  <input type="color" value={colors[key]??'#000000'} onChange={e => {
+                                    setColors(c => ({ ...c, [key]: e.target.value }));
+                                    document.documentElement.style.setProperty(key, e.target.value);
                                   }} className="studio-color-picker" />
-                                  <input type="text" aria-label={`${label} hex`} value={colors[key]??''} onChange={e => {
+                                  <input type="text" value={colors[key]??''} onChange={e => {
                                     if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) {
-                                      setColors(c => ({ ...c, [key]: e.target.value })); setActivePreset('');
+                                      setColors(c => ({ ...c, [key]: e.target.value }));
+                                      if (e.target.value.length === 7) document.documentElement.style.setProperty(key, e.target.value);
                                     }
                                   }} className="studio-color-hex" />
                                 </div>
@@ -594,6 +617,31 @@ export default function StudioEditor() {
                       </>
                     )}
 
+                    {globalSubTab === 'scroll' && (
+                      <>
+                        <p className="studio-hint">Each homepage section gets its own background color as visitors scroll.</p>
+                        <div className="studio-color-list">
+                          {SECTION_NAMES.map((name, idx) => (
+                            <div key={idx} className="studio-color-row">
+                              <label className="studio-color-label">{name}</label>
+                              <div className="studio-color-inputs">
+                                <input type="color" value={scrollColors[idx]??'#ffffff'} onChange={e => {
+                                  const next = [...scrollColors]; next[idx] = e.target.value; setScrollColors(next);
+                                }} className="studio-color-picker" />
+                                <input type="text" value={scrollColors[idx]??''} onChange={e => {
+                                  if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) {
+                                    const next = [...scrollColors]; next[idx] = e.target.value; setScrollColors(next);
+                                  }
+                                }} className="studio-color-hex" />
+                              </div>
+                            </div>
+                          ))}
+                          <div style={{ marginTop: '0.75rem' }}>
+                            <SaveBtn id="scroll" onClick={saveScroll} />
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
 
@@ -601,50 +649,36 @@ export default function StudioEditor() {
                 {activePage !== 'global' && (
                   <>
                     <div className="studio-panel-header">
-                      <span>{currentPage?.label}{sectionOnly ? '' : ' Overrides'}</span>
+                      <span>{PAGES.find(p=>p.id===activePage)?.label} Overrides</span>
                       <SaveBtn id={`page-${activePage}`} onClick={saveCurrentPage} />
                     </div>
-                    {sectionOnly ? (
-                      <p className="studio-hint">This is a section of the homepage. Its colors and fonts follow the Home page and Global Brand settings.</p>
-                    ) : (
-                      <div className="studio-subtabs">
-                        <button className={`studio-subtab${subTab==='colors'?' active':''}`}     onClick={() => setPageSubTab('colors')}>Colors</button>
-                        <button className={`studio-subtab${subTab==='typography'?' active':''}`} onClick={() => setPageSubTab('typography')}>Typography</button>
-                        <button className={`studio-subtab${subTab==='content'?' active':''}`}    onClick={() => setPageSubTab('content')}>Content</button>
-                      </div>
-                    )}
+                    <div className="studio-subtabs">
+                      <button className={`studio-subtab${pageSubTab==='colors'?' active':''}`}     onClick={() => setPageSubTab('colors')}>Colors</button>
+                      <button className={`studio-subtab${pageSubTab==='typography'?' active':''}`} onClick={() => setPageSubTab('typography')}>Typography</button>
+                      <button className={`studio-subtab${pageSubTab==='content'?' active':''}`}    onClick={() => setPageSubTab('content')}>Content</button>
+                    </div>
 
-                    {subTab === 'colors' && (
+                    {pageSubTab === 'colors' && (
                       <div className="studio-color-list">
-                        <p className="studio-hint">Empty colors follow the Global Brand palette. Set one to override it on this page only.</p>
-                        {PAGE_COLOR_CONTROLS.map(ctrl => {
-                          const own = current.colors[ctrl.key];
-                          const inherited = isHex(colors[ctrl.cssVar]) ? colors[ctrl.cssVar] : '#000000';
-                          return (
+                        {PAGE_COLOR_CONTROLS.map(ctrl => (
                           <div key={ctrl.key} className="studio-color-row">
-                            <label className="studio-color-label">{ctrl.label}{own ? '' : ' (global)'}</label>
+                            <label className="studio-color-label">{ctrl.label}</label>
                             <div className="studio-color-inputs">
-                              <input type="color" aria-label={ctrl.label} value={isHex(own) && own.length === 7 ? own : inherited} onChange={e => updatePageColor(ctrl.key, e.target.value)} className="studio-color-picker" />
-                              <input type="text" aria-label={`${ctrl.label} hex`} placeholder={inherited} value={own ?? ''} onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) updatePageColor(ctrl.key, e.target.value); }} className="studio-color-hex" />
-                              {own && (
-                                <button type="button" className="cd-scale-reset" title="Use the global color" aria-label={`Reset ${ctrl.label} to the global color`} onClick={() => updatePageColor(ctrl.key, '')}>
-                                  <RotateCcw size={10} />
-                                </button>
-                              )}
+                              <input type="color" value={current.colors[ctrl.key]??ctrl.default} onChange={e => updatePageColor(ctrl.key, e.target.value)} className="studio-color-picker" />
+                              <input type="text" value={current.colors[ctrl.key]??''} onChange={e => { if (/^#[0-9A-Fa-f]{0,6}$/.test(e.target.value)) updatePageColor(ctrl.key, e.target.value); }} className="studio-color-hex" />
                             </div>
                           </div>
-                          );
-                        })}
+                        ))}
                       </div>
                     )}
 
-                    {subTab === 'typography' && (
+                    {pageSubTab === 'typography' && (
                       <div className="studio-typography-list">
                         <div className="studio-type-group">
                           <label className="studio-color-label">Tipografía de encabezado</label>
                           <div className="studio-font-options">
                             {FONT_OPTIONS.map(f => (
-                              <button key={f.id} className={`studio-font-btn${typo(current, 'headingFont')===f.id?' active':''}`} style={{ fontFamily: f.value || undefined }} onClick={() => updatePageTypography('headingFont', f.id)}>{f.label}</button>
+                              <button key={f.id} className={`studio-font-btn${current.typography.headingFont===f.id?' active':''}`} style={{ fontFamily: f.value || undefined }} onClick={() => updatePageTypography('headingFont', f.id)}>{f.label}</button>
                             ))}
                           </div>
                           {current.typography.headingFont === 'custom' && (
@@ -655,14 +689,22 @@ export default function StudioEditor() {
                                 style={{ margin: 0 }}
                                 placeholder="Nombre de Google Font, ej. Lato"
                                 value={current.typography.headingFontCustomName ?? ''}
-                                onChange={e => updatePageTypography('headingFontCustomName', e.target.value)}
+                                onChange={e => {
+                                  updatePageTypography('headingFontCustomName', e.target.value);
+                                  // Live-load the font for preview
+                                  const name = e.target.value.trim();
+                                  if (name.length > 2) {
+                                    const linkId = `gf-preview-${name.replace(/\s+/g,'-')}`;
+                                    if (!document.getElementById(linkId)) {
+                                      const link = document.createElement('link');
+                                      link.id = linkId; link.rel = 'stylesheet';
+                                      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@400;700&display=swap`;
+                                      document.head.appendChild(link);
+                                    }
+                                    document.documentElement.style.setProperty('--mkt-heading-font', `'${name}', sans-serif`);
+                                  }
+                                }}
                               />
-                              {isFontName(current.typography.headingFontCustomName) && (
-                                <>
-                                  <link rel="stylesheet" href={googleFontHref(current.typography.headingFontCustomName)} />
-                                  <p style={{ fontFamily: `'${current.typography.headingFontCustomName.trim()}', serif`, fontSize: '1.1rem', margin: '0.4rem 0 0' }}>Aa Bb Cc 123</p>
-                                </>
-                              )}
                               <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.68rem', color: 'var(--makay-mauve)', margin: '0.35rem 0 0' }}>
                                 Ingresa el nombre exacto de Google Fonts
                               </p>
@@ -673,7 +715,7 @@ export default function StudioEditor() {
                           <label className="studio-color-label">Heading Size</label>
                           <div className="studio-scale-options">
                             {SCALE_OPTIONS.map(s => (
-                              <button key={s.id} className={`studio-scale-btn${typo(current, 'headingScale')===s.id?' active':''}`} onClick={() => updatePageTypography('headingScale', s.id)}>{s.label}</button>
+                              <button key={s.id} className={`studio-scale-btn${current.typography.headingScale===s.id?' active':''}`} onClick={() => updatePageTypography('headingScale', s.id)}>{s.label}</button>
                             ))}
                           </div>
                         </div>
@@ -681,7 +723,7 @@ export default function StudioEditor() {
                           <label className="studio-color-label">Body Size</label>
                           <div className="studio-scale-options">
                             {BODY_SIZE_OPTIONS.map(s => (
-                              <button key={s.id} className={`studio-scale-btn${typo(current, 'bodySize')===s.id?' active':''}`} onClick={() => updatePageTypography('bodySize', s.id)}>{s.label}</button>
+                              <button key={s.id} className={`studio-scale-btn${current.typography.bodySize===s.id?' active':''}`} onClick={() => updatePageTypography('bodySize', s.id)}>{s.label}</button>
                             ))}
                           </div>
                         </div>
@@ -689,14 +731,14 @@ export default function StudioEditor() {
                           <label className="studio-color-label">Letter Spacing</label>
                           <div className="studio-scale-options">
                             {LETTER_SPACING_OPTIONS.map(s => (
-                              <button key={s.id} className={`studio-scale-btn${typo(current, 'letterSpacing')===s.id?' active':''}`} onClick={() => updatePageTypography('letterSpacing', s.id)}>{s.label}</button>
+                              <button key={s.id} className={`studio-scale-btn${current.typography.letterSpacing===s.id?' active':''}`} onClick={() => updatePageTypography('letterSpacing', s.id)}>{s.label}</button>
                             ))}
                           </div>
                         </div>
                       </div>
                     )}
 
-                    {subTab === 'content' && (
+                    {pageSubTab === 'content' && (
                       <div className="studio-content-list">
                         <div className="studio-lang-toggle" role="group" aria-label="Language">
                           {([['all','Both languages'],['es','Español only'],['en','English only']] as const).map(([id,label]) => (
@@ -803,14 +845,19 @@ export default function StudioEditor() {
               </div>
               <div className="studio-iframe-wrap">
                 {activePage === 'global' ? (
-                  <BrandColorPreview colors={colors} />
+                  <BrandColorPreview colors={colors} scrollColors={scrollColors} activeGlobal={globalSubTab} />
                 ) : (
                   <iframe
                     key={`pages-${activePage}`}
                     ref={iframeRef}
                     src={previewSrc}
                     className="studio-iframe"
-                    onLoad={() => setIframeReady(true)}
+                    onLoad={() => {
+                      setIframeReady(true);
+                      const ps = pageStates[activePage] ?? makeDefaultPage();
+                      injectStyles(ps);
+                      postPreview();
+                    }}
                     title="Storefront Preview"
                   />
                 )}
@@ -987,7 +1034,11 @@ export default function StudioEditor() {
 }
 
 // ── Brand color preview (right panel for Global tab) ─────────────────────
-function BrandColorPreview({ colors }: { colors: Record<string,string> }) {
+function BrandColorPreview({ colors, scrollColors, activeGlobal }: {
+  colors: Record<string,string>;
+  scrollColors: string[];
+  activeGlobal: 'brand' | 'scroll';
+}) {
   const primary   = colors['--makay-peachy-rose']    ?? '#D4A574';
   const secondary = colors['--makay-soft-coral']     ?? '#E8B4A6';
   const pageBg    = colors['--makay-premium-cream']  ?? '#FFF8F0';
@@ -995,6 +1046,23 @@ function BrandColorPreview({ colors }: { colors: Record<string,string> }) {
   const gold      = colors['--makay-warm-gold']      ?? '#D4AF37';
   const text      = colors['--makay-dark-navy']      ?? '#2C2C2C';
   const muted     = colors['--makay-mauve']          ?? '#A89080';
+
+  if (activeGlobal === 'scroll') {
+    return (
+      <div style={{ height:'100%', overflowY:'auto', background:'#fafafa' }}>
+        <div style={{ padding:'1.5rem' }}>
+          <p style={{ fontSize:'0.72rem', color:'#888', marginBottom:'0.75rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.06em' }}>Homepage scroll preview</p>
+          {SECTION_NAMES.map((name, i) => (
+            <div key={i} style={{ marginBottom:'0.5rem' }}>
+              <div style={{ height:48, background: scrollColors[i] ?? '#fff', border:'1px solid #e0e0e0', borderRadius:8, display:'flex', alignItems:'center', paddingLeft:'1rem' }}>
+                <span style={{ fontSize:'0.78rem', color:'#555', fontWeight:500 }}>{name}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ height:'100%', overflowY:'auto', background: pageBg }}>
