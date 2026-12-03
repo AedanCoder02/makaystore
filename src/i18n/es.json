@@ -1005,6 +1005,36 @@
           }
         }
       },
+      "studio-tour": {
+        "name": "Tour del Studio",
+        "steps": {
+          "step-1": {
+            "title": "Páginas y Tarjeta",
+            "description": "Páginas edita el sitio de Guacuco: colores de marca, colores por página, tipografía y textos. Tarjeta diseña la tarjeta que ven los miembros en su perfil.",
+            "actionText": ""
+          },
+          "step-2": {
+            "title": "Elige qué editar",
+            "description": "Marca global define la paleta de todo el sitio. Cada otra pestaña edita una página o sección de la portada.",
+            "actionText": ""
+          },
+          "step-3": {
+            "title": "Vista previa en vivo",
+            "description": "Los cambios aparecen aquí mientras escribes. Nada es público hasta que guardes.",
+            "actionText": ""
+          },
+          "step-4": {
+            "title": "Guardar esta sección",
+            "description": "Guardar publica la pestaña en la que estás. Los campos vacíos usan el texto traducido por defecto.",
+            "actionText": ""
+          },
+          "step-5": {
+            "title": "Publicar todo",
+            "description": "Publicar todo guarda todas las pestañas a la vez, incluida la tarjeta. Los cambios se ven en el sitio de inmediato.",
+            "actionText": "Entendido"
+          }
+        }
+      },
       "theme-editor-tour": {
         "name": "Tour del editor de tema",
         "steps": {

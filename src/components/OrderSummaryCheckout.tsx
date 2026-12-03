@@ -1,5 +1,6 @@
 'use client';
 
+import { useSiteContent } from '@/components/providers/SiteContentProvider';
 import { useTranslations } from 'next-intl';
 import { CartItem } from '@/stores/cartStore';
 
@@ -22,10 +23,11 @@ export default function OrderSummaryCheckout({
   const finalTotal = totalPrice - discount + shippingCost;
   const t = useTranslations('checkout');
   const tCart = useTranslations('cart');
+  const { text } = useSiteContent();
 
   return (
     <div className="order-summary-checkout">
-      <h2>{t('orderSummary')}</h2>
+      <h2>{text('page:checkout:content:summaryTitle', t('orderSummary'))}</h2>
 
       <div className="summary-items">
         <p className="summary-label">{tCart('items')} ({itemCount})</p>

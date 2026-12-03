@@ -27,9 +27,11 @@ export default function HomepageEvents() {
   const bgImage = get('page:events:content:bg_image') || BG;
   const heading  = text('page:events:content:heading', t('title'));
   const tagLabel = text('page:events:content:tag_label', t('sectionTag'));
+  const viewAll  = text('page:events:content:view_all', t('viewAll'));
+  const noEvents = text('page:events:content:no_events', t('noEvents'));
 
   return (
-    <section style={{ position: 'relative', overflow: 'hidden' }}>
+    <section id="events" style={{ position: 'relative', overflow: 'hidden' }}>
       {/* Beach background with overlay */}
       <div style={{
         position: 'absolute', inset: 0,
@@ -55,7 +57,7 @@ export default function HomepageEvents() {
             fontSize: '0.82rem', fontWeight: 600, textDecoration: 'none',
             transition: 'color 0.2s', whiteSpace: 'nowrap',
           }}>
-            {t('viewAll')} <ArrowRight size={14} />
+            {viewAll} <ArrowRight size={14} />
           </Link>
         </div>
 
@@ -63,7 +65,7 @@ export default function HomepageEvents() {
           <div style={{ textAlign: 'center', padding: '3rem 0' }}>
             <Calendar size={40} style={{ color: 'rgba(255,255,255,0.2)', marginBottom: '1rem', display: 'block', margin: '0 auto 1rem' }} />
             <p style={{ fontFamily: 'var(--font-montserrat)', color: 'rgba(255,255,255,0.45)', fontSize: '0.9rem' }}>
-              {t('noEvents')}
+              {noEvents}
             </p>
           </div>
         ) : (
