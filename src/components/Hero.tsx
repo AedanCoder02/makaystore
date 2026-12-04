@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { animate, stagger, createTimeline } from 'animejs';
-import ShaderGradientCanvasWrapper from './ShaderGradientCanvas';
 import { useSiteContent } from '@/components/providers/SiteContentProvider';
 import { readHeroStyle, heroTitleCss } from '@/lib/heroStyle';
 import '../styles/hero.css';
+
+// Default hero background video. Studio's "Hero Background Video" field
+// overrides it; NEXT_PUBLIC_HERO_VIDEO_URL overrides this file path.
+const HERO_VIDEO_URL = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || '/videos/hero.mp4';
 
 export default function Hero() {
   const t = useTranslations('hero');
@@ -22,7 +25,7 @@ export default function Hero() {
 
   const { text, get } = useSiteContent();
   const style = readHeroStyle(get);
-  const heroVideo = get('page:home:content:heroVideo') ?? '';
+  const heroVideo = get('page:home:content:heroVideo') || HERO_VIDEO_URL;
   const [videoFailed, setVideoFailed] = useState(false);
 
   const displayTitle    = text('page:home:content:heroTitle', t('headline'));
@@ -94,7 +97,8 @@ export default function Hero() {
 
   return (
     <section ref={heroRef} className="hero">
-      {heroVideo && !videoFailed ? (
+      <div className="hero-fallback-gradient" aria-hidden="true" />
+      {!videoFailed && (
         <video
           key={heroVideo}
           src={heroVideo}
@@ -102,11 +106,11 @@ export default function Hero() {
           muted
           loop
           playsInline
+          preload="auto"
+          aria-hidden="true"
           onError={() => setVideoFailed(true)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
         />
-      ) : (
-        <ShaderGradientCanvasWrapper />
       )}
       {style.overlay > 0 && (
         <div className="hero-overlay" aria-hidden="true" style={{ background: `rgba(10, 8, 6, ${style.overlay / 100})` }} />

@@ -26,11 +26,6 @@ jest.mock('animejs', () => ({
   default: jest.fn(() => ({ play: jest.fn(), pause: jest.fn() })),
 }));
 
-jest.mock('@shadergradient/react', () => ({
-  ShaderGradientCanvas: () => null,
-  ShaderGradient: () => null,
-}));
-
 const mockPush = jest.fn();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
