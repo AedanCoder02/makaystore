@@ -18,13 +18,9 @@ const config = {
     '^next/link$': '<rootDir>/__tests__/mocks/nextLink.js',
     // animejs mock
     '^animejs$': '<rootDir>/__tests__/mocks/animejs.js',
-    // ShaderGradient mock
-    '^@shadergradient/react$': '<rootDir>/__tests__/mocks/shaderGradient.js',
     // three mock
     '^three$': '<rootDir>/__tests__/mocks/three.js',
     '^@react-three/(.*)$': '<rootDir>/__tests__/mocks/reactThree.js',
-    // Internal ShaderGradientCanvas wrapper
-    '^@/components/ShaderGradientCanvas$': '<rootDir>/__tests__/mocks/shaderGradientCanvas.js',
   },
   transform: {
     '^.+\\.(ts|tsx|js|jsx)$': ['babel-jest', {

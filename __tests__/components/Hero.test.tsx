@@ -36,17 +36,6 @@ jest.mock('animejs', () => ({
   })),
 }));
 
-jest.mock('@shadergradient/react', () => ({
-  ShaderGradientCanvas: () => null,
-  ShaderGradient: () => null,
-}));
-
-jest.mock('@/components/ShaderGradientCanvas', () => {
-  return function MockShaderGradientCanvas() {
-    return <div data-testid="shader-gradient" />;
-  };
-});
-
 // next/link must be a forwardRef component because Hero uses ref on Link
 jest.mock('next/link', () => {
   const { forwardRef } = require('react');
@@ -101,9 +90,11 @@ describe('Hero (EN)', () => {
     expect(link).toHaveAttribute('href', '/reservations');
   });
 
-  it('renders the shader gradient background', () => {
-    render(<Hero />);
-    expect(screen.getByTestId('shader-gradient')).toBeInTheDocument();
+  it('renders the default background video', () => {
+    const { container } = render(<Hero />);
+    const video = container.querySelector('video');
+    expect(video).toHaveAttribute('src', '/videos/hero.mp4');
+    expect(video).toHaveProperty('muted', true);
   });
 
   it('renders a hero section element', () => {
