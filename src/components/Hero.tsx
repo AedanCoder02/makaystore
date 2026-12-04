@@ -11,6 +11,7 @@ import '../styles/hero.css';
 // Default hero background video. Studio's "Hero Background Video" field
 // overrides it; NEXT_PUBLIC_HERO_VIDEO_URL overrides this file path.
 const HERO_VIDEO_URL = process.env.NEXT_PUBLIC_HERO_VIDEO_URL || '/videos/hero.mp4';
+const HERO_POSTER_URL = '/videos/hero-poster.jpg';
 
 export default function Hero() {
   const t = useTranslations('hero');
@@ -107,6 +108,7 @@ export default function Hero() {
           loop
           playsInline
           preload="auto"
+          poster={heroVideo === '/videos/hero.mp4' ? HERO_POSTER_URL : undefined}
           aria-hidden="true"
           onError={() => setVideoFailed(true)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
