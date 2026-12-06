@@ -16,9 +16,11 @@ const LOCATION_LABELS: Record<StoreLocation, string> = {
 // visibly do nothing, since nothing on that page reads the cookie.
 const LOCATION_AWARE_PATH_PREFIXES = [
   '/admin/dashboard',
+  '/admin/events',
   '/admin/orders',
   '/admin/reports',
   '/seller/dashboard',
+  '/seller/events',
   '/seller/sell',
   '/seller/products',
   '/seller/stock',

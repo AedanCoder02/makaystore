@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireAccess } from '@/lib/apiAuth';
+import { getPanelLocation } from '@/lib/location.server';
 import { ensureEventsSchema, EVENT_CLUB, normalizeGallery, normalizeImageUrl } from '@/lib/events';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -22,6 +23,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   await ensureEventsSchema();
 
   const { id } = await params;
+  const club = await getPanelLocation();
   const b = await req.json();
   const str = (v: unknown) => (v === undefined || v === null ? null : String(v));
 
@@ -39,7 +41,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       capacity    = COALESCE(${b.capacity !== undefined ? Number(b.capacity) : null}, capacity),
       status      = COALESCE(${str(b.status)}, status),
       updated_at  = NOW()
-    WHERE id = ${Number(id)} AND (club = ${EVENT_CLUB} OR club IS NULL)
+    WHERE id = ${Number(id)} AND (club = ${club} OR club IS NULL)
     RETURNING *
   `;
   if (!row[0]) return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -52,6 +54,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
 
   await ensureEventsSchema();
   const { id } = await params;
-  await sql`DELETE FROM events WHERE id = ${Number(id)} AND (club = ${EVENT_CLUB} OR club IS NULL)`;
+  const club = await getPanelLocation();
+  await sql`DELETE FROM events WHERE id = ${Number(id)} AND (club = ${club} OR club IS NULL)`;
   return NextResponse.json({ ok: true });
 }
