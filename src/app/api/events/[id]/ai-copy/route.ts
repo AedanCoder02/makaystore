@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireAccess } from '@/lib/apiAuth';
-import { ensureEventsSchema, EVENT_CLUB } from '@/lib/events';
+import { getPanelLocation } from '@/lib/location.server';
+import { ensureEventsSchema } from '@/lib/events';
 import { downloadDriveImage, extractFlyerData, flyerContent, flyerTimestamp } from '@/lib/flyerSync';
 
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -29,9 +30,10 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS drive_file_id TEXT`;
 
   const { id } = await params;
+  const club = await getPanelLocation();
   const rows = await sql`
     SELECT image_url, drive_file_id FROM events
-    WHERE id = ${Number(id)} AND (club = ${EVENT_CLUB} OR club IS NULL)
+    WHERE id = ${Number(id)} AND (club = ${club} OR club IS NULL)
   `;
   const ev = rows[0];
   if (!ev) return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -43,7 +45,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     const image = ev.drive_file_id
       ? await downloadDriveImage(String(ev.drive_file_id))
       : await fetchFlyer(String(ev.image_url));
-    const f = await extractFlyerData(image.base64, image.mimeType);
+    const f = await extractFlyerData(image.base64, image.mimeType, club);
     return NextResponse.json({
       title: f.title,
       description: f.description,

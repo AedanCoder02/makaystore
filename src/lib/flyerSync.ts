@@ -1,5 +1,6 @@
 import sql from '@/lib/db';
 import { ensureEventsSchema, normalizeImageUrl } from '@/lib/events';
+import type { StoreLocation } from '@/lib/location';
 
 /**
  * Imports event flyers from the Guacuco Google Drive folder into `events`.
@@ -30,13 +31,18 @@ export interface ExtractedFlyer {
   prizes: string | null;
 }
 
-function extractionPrompt(today: string): string {
-  return `You are the copywriter for Makay Beach Club, a beach club at Playa Guacuco on Isla de Margarita, Venezuela. Read the attached event flyer and write the copy for the event's web page. Today is ${today}. Respond with ONLY a JSON object (no markdown fences, no commentary) with these exact fields:
+const VENUE: Record<StoreLocation, string> = {
+  guacuco: 'Makay Beach Club, a beach club at Playa Guacuco on Isla de Margarita, Venezuela',
+  la_marina: 'Makay La Marina, an upscale lounge bar and nightlife venue on the water on Isla de Margarita, Venezuela',
+};
+
+function extractionPrompt(today: string, club: StoreLocation): string {
+  return `You are the copywriter for ${VENUE[club]}. Read the attached event flyer and write the copy for the event's web page. Today is ${today}. Respond with ONLY a JSON object (no markdown fences, no commentary) with these exact fields:
 
 {
   "title": "short event name, 2-6 words, from the flyer",
   "description": "the page's opening paragraph in Spanish: 2-3 vivid sentences (about 40-60 words) that make someone want to be there. Use the flyer's real details (theme, food, music, show, cause). Use marketing psychology (urgency, exclusivity or social proof) only where the flyer supports it; never invent promotions, guests or prices",
-  "details": "the body of the page in Spanish, 120-220 words, as short paragraphs separated by a blank line. Cover what the experience is and how the night or day unfolds, then everything listed on the flyer (menu courses and dishes, program, show, raffles, dress code, what's included) using one item per line where the flyer lists items, then the date and time, and close with one short sentence inviting them to reserve. Only describe what the flyer shows or clearly implies about this kind of event at a beach club; no made-up names, prices or guests",
+  "details": "the body of the page in Spanish, 120-220 words, as short paragraphs separated by a blank line. Cover what the experience is and how the night or day unfolds, then everything listed on the flyer (menu courses and dishes, program, show, raffles, dress code, what's included) using one item per line where the flyer lists items, then the date and time, and close with one short sentence inviting them to reserve. Only describe what the flyer shows or clearly implies about this kind of event at this venue; no made-up names, prices or guests",
   "event_date": "YYYY-MM-DD if a day and month are shown. If the flyer shows no year, use the next occurrence of that day and month on or after today. Otherwise null",
   "start_time": "the start time in 24-hour HH:MM if shown on the flyer, otherwise null",
   "event_time": "the time or time range shown on the flyer as plain text (e.g. '12:00 PM - 8:00 PM'), otherwise null",
@@ -121,7 +127,7 @@ export async function downloadDriveImage(fileId: string): Promise<{ base64: stri
   return { base64: Buffer.from(await res.arrayBuffer()).toString('base64'), mimeType };
 }
 
-export async function extractFlyerData(base64: string, mimeType: string): Promise<ExtractedFlyer> {
+export async function extractFlyerData(base64: string, mimeType: string, club: StoreLocation = 'guacuco'): Promise<ExtractedFlyer> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not set');
   const res = await fetch(
@@ -130,7 +136,7 @@ export async function extractFlyerData(base64: string, mimeType: string): Promis
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: extractionPrompt(new Date().toISOString().slice(0, 10)) }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+        contents: [{ parts: [{ text: extractionPrompt(new Date().toISOString().slice(0, 10), club) }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
         generationConfig: { responseMimeType: 'application/json' },
       }),
     },

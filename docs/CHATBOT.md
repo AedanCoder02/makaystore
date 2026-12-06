@@ -43,3 +43,7 @@ Model: `gemini-4-hydrogen` (fast, cheapest Gemini 4 tier, fits short sales chat)
 | Gemini | Safety filters block medium+ harassment, hate, sexual and dangerous content. Key restricted to the Generative Language API with a budget alert in Google Cloud. |
 
 Rotating the shared secret: update the n8n credential `Makay chatbot secret` and Vercel `CHATBOT_SHARED_SECRET` together, then redeploy.
+
+## Two sites, one workflow
+
+Guacuco and La Marina use the same n8n workflow. Each site's `/api/chatbot` sends `location` (`guacuco` or `la_marina`); the Load catalog node picks that site's `/api/chatbot/catalog`, and the agent's intro uses the catalog's store name. Both Vercel projects need the same `N8N_CHAT_WEBHOOK_URL` and `CHATBOT_SHARED_SECRET`. Re-import `n8n/makay-sales-chatbot.json` (or edit the two nodes) before turning the widget on for La Marina, or La Marina visitors get Guacuco's catalog.
