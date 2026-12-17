@@ -1,47 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
-
-async function ensureTable() {
-  await sql`
-    CREATE TABLE IF NOT EXISTS reservations (
-      id               SERIAL PRIMARY KEY,
-      name             TEXT NOT NULL,
-      email            TEXT NOT NULL,
-      phone            TEXT NOT NULL,
-      party_size       INT NOT NULL,
-      reservation_date DATE NOT NULL,
-      reservation_time TEXT NOT NULL,
-      zone             TEXT NOT NULL,
-      notes            TEXT,
-      status           TEXT DEFAULT 'confirmed',
-      created_at       TIMESTAMPTZ DEFAULT NOW()
-    )
-  `;
-  await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS experience_key TEXT`.catch(() => {});
-  await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS experience_name TEXT`.catch(() => {});
-  await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS total_price NUMERIC`.catch(() => {});
-  await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS has_extra_addon BOOLEAN DEFAULT FALSE`.catch(() => {});
-}
+import { ensureReservationSchema } from '@/lib/reservationPayments';
+import { getStaffRole } from '@/lib/payments';
+import { EXPERIENCES, totalPrice } from '@/lib/reservationExperiences';
 
 export async function POST(req: NextRequest) {
-  const { name, email, phone, partySize, date, time, experienceKey, experienceName, totalPrice, hasExtraAddon, notes } = await req.json();
+  const { name, email, phone, partySize, date, time, experienceKey, experienceName, hasExtraAddon, notes } = await req.json();
 
   if (!name || !email || !phone || !partySize || !date || !time || !experienceKey) {
     return NextResponse.json({ error: 'Faltan campos requeridos' }, { status: 400 });
   }
 
+  // The price is always recomputed here; the client total is ignored.
+  const experience = EXPERIENCES.find(e => e.key === experienceKey);
+  const guests = Number(partySize);
+  if (!experience || !Number.isInteger(guests) || guests < 1 || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+    return NextResponse.json({ error: 'Reserva inválida' }, { status: 400 });
+  }
+  const total = totalPrice(experience, String(date), guests, !!hasExtraAddon);
+
+  // Staff booking walk-ins or phone reservations are confirmed right away (they can backfill past dates);
+  // everyone else gets a reservation that waits for payment.
+  const staff = await getStaffRole();
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' });
+  if (!staff && String(date) < today) {
+    return NextResponse.json({ error: 'La fecha no puede estar en el pasado' }, { status: 400 });
+  }
+  const status = staff ? 'confirmed' : 'pending_payment';
+
   try {
-    await ensureTable();
+    await ensureReservationSchema();
     const row = await sql`
       INSERT INTO reservations (
         name, email, phone, party_size, reservation_date, reservation_time, zone, notes,
-        experience_key, experience_name, total_price, has_extra_addon
+        experience_key, experience_name, total_price, has_extra_addon, status
       )
       VALUES (
-        ${name}, ${email}, ${phone}, ${Number(partySize)}, ${date}, ${time}, ${experienceKey}, ${notes ?? ''},
-        ${experienceKey}, ${experienceName ?? ''}, ${totalPrice ?? null}, ${!!hasExtraAddon}
+        ${name}, ${email}, ${phone}, ${guests}, ${date}, ${time}, ${experienceKey}, ${notes ?? ''},
+        ${experienceKey}, ${experienceName ?? experience.nameEs}, ${total}, ${!!hasExtraAddon}, ${status}
       )
-      RETURNING id, reservation_date, reservation_time
+      RETURNING id, reservation_date, reservation_time, total_price, status
     `;
     return NextResponse.json(row[0]);
   } catch (e: any) {

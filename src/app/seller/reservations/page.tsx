@@ -20,10 +20,13 @@ interface Reservation {
   has_extra_addon: boolean;
   notes: string | null;
   status: string;
+  order_id: string | null;
+  payment_status: string | null;
+  order_payments: Array<{ method: string; amount: number; reference?: string; proof_id?: string }>;
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  confirmed: '#D4A574', attended: '#10b981', cancelled: '#9ca3af',
+  confirmed: '#D4A574', attended: '#10b981', cancelled: '#9ca3af', pending_payment: '#f59e0b',
 };
 
 type RangeFilter = 'upcoming' | 'month' | 'all';
@@ -36,6 +39,7 @@ export default function SellerReservationsPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<number | null>(null);
+  const [reviewing, setReviewing] = useState<string | null>(null);
   const tutorialStore = useTutorialStore();
   const tutorialUI = useTutorialOverlay('seller-reservations-tour');
 
@@ -65,6 +69,18 @@ export default function SellerReservationsPage() {
       body: JSON.stringify({ id, status }),
     }).catch(() => {});
     setUpdating(null);
+  };
+
+  // Staff verify or reject the payment proof right from the reservation (same endpoint as the payments queue).
+  const reviewPayment = async (orderId: string, action: 'verify' | 'reject') => {
+    setReviewing(orderId);
+    await fetch(`/api/orders/${orderId}/payment`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    }).catch(() => {});
+    setReviewing(null);
+    load();
   };
 
   // Venezuela local date (UTC-4), not UTC, so the count doesn't roll over at 8 PM.
@@ -99,7 +115,7 @@ export default function SellerReservationsPage() {
       </div>
 
       {mode === 'create' ? (
-        <ReservationFlow embedded allowPastDates onDone={() => { setMode('list'); load(); }} />
+        <ReservationFlow embedded allowPastDates staff onDone={() => { setMode('list'); load(); }} />
       ) : (
       <>
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem' }}>
@@ -157,6 +173,7 @@ export default function SellerReservationsPage() {
                 <th>{tb('guest')}</th>
                 <th style={{ textAlign: 'right' }}>{tb('guests')}</th>
                 <th style={{ textAlign: 'right' }}>{tb('total')}</th>
+                <th>{tb('payment.title')}</th>
                 <th>{tb('status2')}</th>
                 <th style={{ width: 140 }}>{tb('actions')}</th>
               </tr>
@@ -178,8 +195,38 @@ export default function SellerReservationsPage() {
                   <td style={{ textAlign: 'right' }}>{r.party_size}</td>
                   <td style={{ textAlign: 'right', fontWeight: 600 }}>{r.total_price ? `$${Number(r.total_price).toFixed(2)}` : '—'}</td>
                   <td>
+                    {r.order_id && r.payment_status ? (
+                      <>
+                        <span className="sp-title">
+                          {['pending_verification', 'verified', 'paid', 'rejected', 'awaiting_payment'].includes(r.payment_status)
+                            ? tb(`payment.${r.payment_status}`) : r.payment_status}
+                        </span>
+                        {r.order_payments.map((p, i) => (
+                          <span key={i} className="sp-meta">
+                            {p.method} ${Number(p.amount).toFixed(2)}{p.reference ? ` · ${tb('payment.ref')} ${p.reference}` : ''}
+                            {p.proof_id && (
+                              <> · <a href={`/api/payments/proofs/${p.proof_id}`} target="_blank" rel="noreferrer">{tb('payment.proof')}</a></>
+                            )}
+                          </span>
+                        ))}
+                        {r.payment_status === 'pending_verification' && (
+                          <div style={{ display: 'flex', gap: '4px', marginTop: 4 }}>
+                            <button className="seller-icon-btn save" title={tb('payment.verify')} disabled={reviewing === r.order_id} onClick={() => reviewPayment(r.order_id!, 'verify')}>
+                              <Check size={14} />
+                            </button>
+                            <button className="seller-icon-btn cancel" title={tb('payment.reject')} disabled={reviewing === r.order_id} onClick={() => reviewPayment(r.order_id!, 'reject')}>
+                              <X size={14} />
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <span className="sp-meta">{tb('payment.none')}</span>
+                    )}
+                  </td>
+                  <td>
                     <span className="sp-status-dot" style={{ background: STATUS_COLOR[r.status] ?? '#9ca3af' }} />
-                    <span className="sp-status-label">{['confirmed', 'attended', 'cancelled'].includes(r.status) ? tb(`status.${r.status}`) : r.status}</span>
+                    <span className="sp-status-label">{['confirmed', 'attended', 'cancelled', 'pending_payment'].includes(r.status) ? tb(`status.${r.status}`) : r.status}</span>
                   </td>
                   <td>
                     {r.status === 'confirmed' && (
