@@ -2,6 +2,7 @@ import sql from '@/lib/db';
 import { sendMembershipWelcomeEmail, sendMembershipContractEmail } from '@/lib/email';
 import { ensurePaymentSchema, type PaymentStatus } from '@/lib/payments';
 import { ensureEventsSchema, parseEventProductId } from '@/lib/events';
+import { ensureReservationSchema, parseReservationProductId } from '@/lib/reservationPayments';
 import { activateMembership, ensureMembershipSchema, membershipFromItems } from '@/lib/membership';
 
 const TIER_THRESHOLDS = [
@@ -75,6 +76,18 @@ export async function fulfillOrder(orderId: string): Promise<void> {
         VALUES (${t.eventId}, ${userId}, ${name}, ${customerEmail}, ${t.qty}, ${t.price * t.qty}, ${id})
       `.catch(e => console.error('[fulfillOrder] ticket insert failed', id, e));
     }
+  }
+
+  // A paid beach reservation is confirmed once its payment settles.
+  const reservationIds = (items as Array<{ productId?: string }>)
+    .map(i => parseReservationProductId(String(i.productId ?? '')))
+    .filter((n): n is number => n !== null);
+  if (reservationIds.length) {
+    await ensureReservationSchema();
+    await sql`
+      UPDATE reservations SET status = 'confirmed'
+      WHERE id IN ${sql(reservationIds)} AND order_id = ${id} AND status = 'pending_payment'
+    `.catch(e => console.error('[fulfillOrder] reservation confirm failed', id, e));
   }
 
   if (!userId) return;

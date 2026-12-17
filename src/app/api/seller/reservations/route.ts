@@ -2,6 +2,8 @@ import { requireAccess } from '@/lib/apiAuth';
 import { auth } from '@clerk/nextjs/server';
 import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
+import { ensureReservationSchema } from '@/lib/reservationPayments';
+import { ensurePaymentSchema, parseJsonArray } from '@/lib/payments';
 
 export async function GET(req: NextRequest) {
   const gate = await requireAccess('staff');
@@ -12,24 +14,29 @@ export async function GET(req: NextRequest) {
   const range = req.nextUrl.searchParams.get('range') ?? 'upcoming';
 
   try {
+    await ensureReservationSchema();
+    await ensurePaymentSchema();
     let rows;
     if (range === 'month') {
       rows = await sql`
-        SELECT * FROM reservations
-        WHERE reservation_date >= date_trunc('month', CURRENT_DATE)
-          AND reservation_date < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
-        ORDER BY reservation_date ASC, reservation_time ASC
+        SELECT r.*, o.payment_status, o.payment_methods AS order_payments FROM reservations r LEFT JOIN orders o ON o.id = r.order_id
+        WHERE r.reservation_date >= date_trunc('month', CURRENT_DATE)
+          AND r.reservation_date < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
+        ORDER BY r.reservation_date ASC, r.reservation_time ASC
       `;
     } else if (range === 'all') {
-      rows = await sql`SELECT * FROM reservations ORDER BY reservation_date DESC, reservation_time DESC LIMIT 500`;
+      rows = await sql`SELECT r.*, o.payment_status, o.payment_methods AS order_payments FROM reservations r LEFT JOIN orders o ON o.id = r.order_id ORDER BY r.reservation_date DESC, r.reservation_time DESC LIMIT 500`;
     } else {
       rows = await sql`
-        SELECT * FROM reservations
-        WHERE reservation_date >= CURRENT_DATE AND status != 'cancelled'
-        ORDER BY reservation_date ASC, reservation_time ASC
+        SELECT r.*, o.payment_status, o.payment_methods AS order_payments FROM reservations r LEFT JOIN orders o ON o.id = r.order_id
+        WHERE r.reservation_date >= CURRENT_DATE AND r.status != 'cancelled'
+        ORDER BY r.reservation_date ASC, r.reservation_time ASC
       `;
     }
-    return NextResponse.json(rows);
+    return NextResponse.json(rows.map(r => ({
+      ...r,
+      order_payments: parseJsonArray(r.order_payments),
+    })));
   } catch (e: any) {
     console.error('[GET /api/seller/reservations]', e?.message);
     return NextResponse.json({ error: 'No se pudieron cargar las reservas' }, { status: 500 });

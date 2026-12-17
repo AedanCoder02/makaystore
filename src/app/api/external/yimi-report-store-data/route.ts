@@ -31,12 +31,12 @@ export async function POST(req: NextRequest) {
 
   // Reservas revenue — booked separately from retail sales in its own
   // `reservations` table (confirmed 2026-08-29), keyed on when the
-  // reservation was made (created_at), excluding cancellations.
+  // reservation was made (created_at), excluding cancellations and reservations still waiting for payment.
   const [reservationsRow] = await sql`
     SELECT COALESCE(SUM(total_price::numeric), 0) AS revenue, COUNT(*) AS count
     FROM reservations
     WHERE created_at BETWEEN ${date_start} AND ${date_end}
-      AND status != 'cancelled'
+      AND status NOT IN ('cancelled', 'pending_payment')
   `.catch(() => [{ revenue: 0, count: 0 }]);
   const reservationsRevenue = Number(reservationsRow.revenue);
   const reservationsCount = Number(reservationsRow.count);

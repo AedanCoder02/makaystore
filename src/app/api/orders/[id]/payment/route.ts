@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { ensurePaymentSchema, getStaffRole } from '@/lib/payments';
 import { fulfillOrder } from '@/lib/orderFulfillment';
+import { ensureReservationSchema } from '@/lib/reservationPayments';
 
 // PATCH — staff (seller / supervisor / admin) verify or reject a manual payment proof.
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -34,6 +35,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   if (action === 'verify') await fulfillOrder(id);
+  else {
+    // A rejected proof releases the beach reservation it was paying for.
+    await ensureReservationSchema();
+    await sql`UPDATE reservations SET status = 'cancelled' WHERE order_id = ${id} AND status = 'pending_payment'`;
+  }
 
   return NextResponse.json(rows[0]);
 }

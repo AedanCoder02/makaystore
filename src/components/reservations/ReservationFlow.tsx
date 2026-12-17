@@ -6,7 +6,10 @@ import {
   ChevronLeft as ArrowLeft, ChevronRight as ArrowRight, Minus, Plus, Sparkles,
 } from 'lucide-react';
 import { EXPERIENCES, EXTRA_ADDON, priceForDate, extraPaxCount, totalPrice, type Experience } from '@/lib/reservationExperiences';
+import PaymentStep, { type PaymentEntry } from '@/components/PaymentStep';
+import StripeProvider from '@/components/StripeProvider';
 import '@/styles/reservations.css';
+import '@/styles/checkout.css';
 
 type Step = 1 | 2 | 3 | 4;
 type DateTimeSubStep = 'date' | 'time';
@@ -50,9 +53,11 @@ interface ReservationFlowProps {
   onDone?: () => void;
   /** Lets the calendar select dates before today — for staff backfilling reservations made on past days. */
   allowPastDates?: boolean;
+  /** Staff booking a walk-in or phone reservation: it is confirmed right away, without online payment. */
+  staff?: boolean;
 }
 
-export default function ReservationFlow({ embedded = false, onDone, allowPastDates = false }: ReservationFlowProps = {}) {
+export default function ReservationFlow({ embedded = false, onDone, allowPastDates = false, staff = false }: ReservationFlowProps = {}) {
   const locale = useLocale();
   const t = <T,>(es: T, en: T) => (locale === 'es' ? es : en);
 
@@ -72,6 +77,9 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmationId, setConfirmationId] = useState<number | null>(null);
+  /** Customer bookings: the reservation row exists and waits for its payment. */
+  const [payingId, setPayingId] = useState<number | null>(null);
+  const [paidAwaiting, setPaidAwaiting] = useState(false);
 
   const experience = EXPERIENCES.find(e => e.key === experienceKey);
   const maxPax = experience ? (experience.extraPaxPrice > 0 ? experience.paxIncluded + 20 : experience.paxIncluded) : 20;
@@ -125,7 +133,6 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
           name, email, phone, partySize, date, time,
           experienceKey: experience.key,
           experienceName: t(experience.nameEs, experience.nameEn),
-          totalPrice: computedTotal,
           hasExtraAddon: addExtra,
           notes,
         }),
@@ -136,12 +143,33 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
         setSubmitting(false);
         return;
       }
-      setConfirmationId(data.id);
+      if (staff) setConfirmationId(data.id);
+      else setPayingId(data.id);
       setSubmitting(false);
     } catch {
       setError(t('Error de conexión. Intenta de nuevo.', 'Connection error. Please try again.'));
       setSubmitting(false);
     }
+  };
+
+  // Pays the reservation through the regular checkout: a one-line order the server prices from the reservation.
+  const createReservationOrder = async (entries: PaymentEntry[]): Promise<string> => {
+    const fd = new FormData();
+    fd.append('payload', JSON.stringify({
+      items: [{ productId: `reservation-${payingId}`, quantity: 1 }],
+      total: computedTotal,
+      shipping_method: 'none',
+      shipping_address: { name, email, phone },
+      customer_email: email,
+      payment_methods: entries.map(e => ({ method: e.method, amount: e.amount, reference: e.reference })),
+    }));
+    entries.forEach((e, i) => { if (e.proof) fd.append(`proof_${i}`, e.proof); });
+    const res = await fetch('/api/orders', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.id) {
+      throw new Error(data.error || t('No se pudo registrar el pago. Intenta de nuevo.', 'Could not register the payment. Please try again.'));
+    }
+    return data.id as string;
   };
 
   const dateLabel = date
@@ -159,6 +187,8 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
     setName(''); setEmail(''); setPhone(''); setNotes('');
     setError('');
     setConfirmationId(null);
+    setPayingId(null);
+    setPaidAwaiting(false);
   };
 
   if (confirmationId) {
@@ -166,7 +196,11 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
       <div className="res-success">
         <div className="res-success-icon"><Check size={32} /></div>
         <h2 className="res-success-title">{t(`¡Nos vemos pronto, ${name.split(' ')[0]}!`, `See you soon, ${name.split(' ')[0]}!`)}</h2>
-        <p className="res-success-sub">{t(`Tu reserva #${confirmationId} ha sido confirmada.`, `Your reservation #${confirmationId} has been confirmed.`)}</p>
+        <p className="res-success-sub">
+          {paidAwaiting
+            ? t(`Recibimos tu pago de la reserva #${confirmationId}. Queda confirmada cuando el equipo lo verifique.`, `We received the payment for reservation #${confirmationId}. It is confirmed once our team verifies it.`)
+            : t(`Tu reserva #${confirmationId} ha sido confirmada.`, `Your reservation #${confirmationId} has been confirmed.`)}
+        </p>
         <div className="res-success-card">
           <div className="res-success-row"><Sparkles size={16} /> {t(experience?.nameEs, experience?.nameEn)}</div>
           <div className="res-success-row"><Calendar size={16} /> {dateLabel}</div>
@@ -174,7 +208,10 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
           <div className="res-success-row"><Users size={16} /> {partySize} {t('persona', 'guest')}{partySize !== 1 ? 's' : ''}</div>
           <div className="res-success-row" style={{ fontWeight: 700 }}>${computedTotal.toFixed(2)}</div>
         </div>
-        <p className="res-success-hint">{t(`Enviamos los detalles a ${email}. Si necesitas modificar tu reserva, contáctanos.`, `We sent the details to ${email}. Contact us if you need to change your reservation.`)}</p>
+        <p className="res-success-hint">{t(`Si necesitas modificar tu reserva, contáctanos.`, `Contact us if you need to change your reservation.`)}</p>
+        {paidAwaiting && (
+          <p className="res-success-hint">{t('Tu reserva se respeta hasta las 2:00 pm del día de la visita. Si llegarás más tarde, avísanos antes de esa hora; de lo contrario se pasa a otra fecha.', 'Your reservation is held until 2:00 pm on the day of your visit. If you will arrive later, let us know before then; otherwise it is moved to another date.')}</p>
+        )}
         {embedded && (
           <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button className="res-btn-primary" onClick={() => { reset(); onDone?.(); }}>
@@ -405,7 +442,7 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
           )}
 
           {/* STEP 4: Confirm */}
-          {step === 4 && experience && (
+          {step === 4 && experience && !payingId && (
             <div className="res-step-content">
               <h2 className="res-step-title">{t('Confirma tu reserva', 'Confirm your reservation')}</h2>
               <div className="res-summary">
@@ -434,9 +471,30 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
               <div className="res-step-footer">
                 <button className="res-btn-ghost" onClick={goBack} disabled={submitting}><ChevronLeft size={16} /> {t('Atrás', 'Back')}</button>
                 <button className="res-btn-primary" onClick={submit} disabled={submitting}>
-                  {submitting ? t('Confirmando…', 'Confirming…') : t('Confirmar Reserva', 'Confirm Reservation')}
+                  {submitting
+                    ? t('Confirmando…', 'Confirming…')
+                    : staff ? t('Confirmar Reserva', 'Confirm Reservation') : t('Continuar al pago', 'Continue to payment')}
                 </button>
               </div>
+              {!staff && (
+                <p className="res-hint">{t('Se paga el 100% de la reserva para asegurarla. Se respeta hasta las 2:00 pm del día de la visita; los reembolsos solo se hacen en situaciones específicas, a criterio de Makay.', 'The full amount is paid to secure the reservation. It is held until 2:00 pm on the day of the visit; refunds are only given in specific situations, at Makay\'s discretion.')}</p>
+              )}
+            </div>
+          )}
+
+          {/* STEP 4b: Payment (customers). The reservation exists and is confirmed once the payment settles. */}
+          {step === 4 && experience && payingId && (
+            <div className="res-step-content">
+              <h2 className="res-step-title">{t('Paga tu reserva', 'Pay for your reservation')}</h2>
+              <StripeProvider>
+                <PaymentStep
+                  total={computedTotal}
+                  customer={{ name, email }}
+                  createOrder={createReservationOrder}
+                  onComplete={() => { setPaidAwaiting(true); setConfirmationId(payingId); setPayingId(null); }}
+                  onBack={() => setPayingId(null)}
+                />
+              </StripeProvider>
             </div>
           )}
         </div>
