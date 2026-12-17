@@ -716,7 +716,8 @@
       "status": {
         "confirmed": "Confirmed",
         "attended": "Attended",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "pending_payment": "Awaiting payment"
       },
       "reservations": "Reservations",
       "upcomingExperienceBookingsCheckAnd": "Upcoming experience bookings: check and confirm arrivals.",
@@ -737,7 +738,20 @@
       "status2": "Status",
       "actions": "Actions",
       "markAsAttended": "Mark as attended",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "payment": {
+        "title": "Payment",
+        "none": "No payment",
+        "pending_verification": "Verify payment",
+        "verified": "Paid",
+        "paid": "Paid",
+        "rejected": "Rejected",
+        "awaiting_payment": "Awaiting payment",
+        "proof": "View proof",
+        "verify": "Verify",
+        "reject": "Reject",
+        "ref": "Ref"
+      }
     },
     "membershipsPage": {
       "soldTo": "{tier} membership sold to {client}",

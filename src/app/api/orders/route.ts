@@ -7,6 +7,7 @@ import {
 } from '@/lib/payments';
 import { STORE_LOCATION } from '@/lib/location';
 import { getMemberDiscountPercent } from '@/lib/membership';
+import { parseReservationProductId } from '@/lib/reservationPayments';
 import { priceCart, PricingError, type IncomingItem, type PricedCart } from '@/lib/orderPricing';
 
 // GET — customer's own orders
@@ -149,7 +150,11 @@ export async function POST(req: NextRequest) {
       storedPayments.push(entry);
     }
 
-    return tx`
+    const reservationIds = cart.items
+      .map(i => parseReservationProductId(i.productId))
+      .filter((n): n is number => n !== null);
+
+    const inserted = await tx`
       INSERT INTO orders
         (id, customer_id, customer_email, items, subtotal, discount, shipping_cost, total,
          shipping_address, shipping_method, payment_id, payment_methods, status,
@@ -162,6 +167,11 @@ export async function POST(req: NextRequest) {
          ${paymentStatus}, ${locale}, ${STORE_LOCATION})
       RETURNING id, total, status, payment_status, payment_methods
     `;
+    // Link the reservation to this order so staff see the payment next to it.
+    for (const rid of reservationIds) {
+      await tx`UPDATE reservations SET order_id = ${id} WHERE id = ${rid} AND status = 'pending_payment'`;
+    }
+    return inserted;
   });
 
   return NextResponse.json(row[0], { status: 201 });
