@@ -3,6 +3,7 @@ import { sendMembershipWelcomeEmail, sendMembershipContractEmail } from '@/lib/e
 import { ensurePaymentSchema, type PaymentStatus } from '@/lib/payments';
 import { ensureEventsSchema, parseEventProductId } from '@/lib/events';
 import { ensureReservationSchema, parseReservationProductId } from '@/lib/reservationPayments';
+import { pushReservation } from '@/lib/restaurantReservations';
 import { activateMembership, ensureMembershipSchema, membershipFromItems } from '@/lib/membership';
 
 const TIER_THRESHOLDS = [
@@ -88,6 +89,17 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       UPDATE reservations SET status = 'confirmed'
       WHERE id IN ${sql(reservationIds)} AND order_id = ${id} AND status = 'pending_payment'
     `.catch(e => console.error('[fulfillOrder] reservation confirm failed', id, e));
+    // The confirmed deposit is what sends the reservation to the restaurant system (no-op while the API is off).
+    // `after` is imported lazily: next/server cannot load in the jsdom unit tests.
+    for (const rid of reservationIds) {
+      const send = () => pushReservation(rid);
+      try {
+        const { after } = await import('next/server');
+        after(send);
+      } catch {
+        void send();
+      }
+    }
   }
 
   if (!userId) return;

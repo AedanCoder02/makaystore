@@ -739,6 +739,12 @@
       "actions": "Acciones",
       "markAsAttended": "Marcar como atendida",
       "cancel": "Cancelar",
+      "restaurant": {
+        "sent": "Enviada al restaurante",
+        "failed": "No enviada",
+        "sending": "Enviando al restaurante…",
+        "retry": "Reintentar envío"
+      },
       "payment": {
         "title": "Pago",
         "none": "Sin pago",

@@ -73,6 +73,8 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [documentId, setDocumentId] = useState('');
+  const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -86,7 +88,9 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
 
   const canContinueStep1 = !!experienceKey;
   const canContinueStep2 = !!date && !!time && partySize > 0;
-  const canContinueStep3 = name.trim().length > 1 && /\S+@\S+\.\S+/.test(email) && phone.trim().length > 5;
+  const canContinueStep3 = name.trim().length > 1 && /\S+@\S+\.\S+/.test(email) && phone.trim().length > 5
+    // Customers also give the document and fiscal address the restaurant system requires.
+    && (staff || (documentId.trim().length >= 5 && address.trim().length >= 5));
 
   const goNext = () => setStep(s => (Math.min(4, s + 1) as Step));
   const goBack = () => setStep(s => (Math.max(1, s - 1) as Step));
@@ -134,6 +138,8 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
           experienceKey: experience.key,
           experienceName: t(experience.nameEs, experience.nameEn),
           hasExtraAddon: addExtra,
+          document: documentId,
+          address,
           notes,
         }),
       });
@@ -184,7 +190,7 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
     setTime('');
     setPartySize(1);
     setAddExtra(false);
-    setName(''); setEmail(''); setPhone(''); setNotes('');
+    setName(''); setEmail(''); setPhone(''); setNotes(''); setDocumentId(''); setAddress('');
     setError('');
     setConfirmationId(null);
     setPayingId(null);
@@ -428,6 +434,18 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
                   <input className="res-input" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+57 300 000 0000" />
                 </div>
               </div>
+              {!staff && (
+                <>
+                  <div className="res-field-group">
+                    <label className="res-label">{t('Cédula, RIF o pasaporte', 'ID, RIF or passport number')}</label>
+                    <input className="res-input" value={documentId} onChange={e => setDocumentId(e.target.value)} placeholder="V-12345678" autoComplete="off" />
+                  </div>
+                  <div className="res-field-group">
+                    <label className="res-label">{t('Dirección', 'Address')}</label>
+                    <input className="res-input" value={address} onChange={e => setAddress(e.target.value)} placeholder={t('Av. Principal, Caracas', 'Street, city')} autoComplete="street-address" />
+                  </div>
+                </>
+              )}
               <div className="res-field-group">
                 <label className="res-label">{t('Solicitudes especiales (opcional)', 'Special requests (optional)')}</label>
                 <textarea className="res-textarea" rows={3} value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('Celebración, alergias, preferencias...', 'Celebration, allergies, preferences...')} />
@@ -463,6 +481,7 @@ export default function ReservationFlow({ embedded = false, onDone, allowPastDat
                 <div className="res-summary-row"><span className="res-summary-label">{t('Nombre', 'Name')}:</span><span>{name}</span></div>
                 <div className="res-summary-row"><span className="res-summary-label">{t('Correo', 'Email')}:</span><span>{email}</span></div>
                 <div className="res-summary-row"><span className="res-summary-label">{t('Teléfono', 'Phone')}:</span><span>{phone}</span></div>
+                {!staff && <div className="res-summary-row"><span className="res-summary-label">{t('Documento', 'Document')}:</span><span>{documentId}</span></div>}
                 {notes && <div className="res-summary-row"><span className="res-summary-label">{t('Notas', 'Notes')}:</span><span>{notes}</span></div>}
               </div>
 
