@@ -143,9 +143,15 @@ const CONTENT_FIELDS: Record<string, {key:string;label:string;type:'text'|'texta
   memberships: [
     { key:'heading',        label:'Section Heading',           type:'text',     placeholder:'Join the Beach Club' },
     { key:'tag_label',      label:'Tag Label (small caps)',    type:'text',     placeholder:'Membership Program' },
-    { key:'escape_image',    label:'Escape Image',    type:'image', placeholder:'https://...' },
-    { key:'lifestyle_image', label:'Lifestyle Image', type:'image', placeholder:'https://...' },
-    { key:'signature_image', label:'Signature Image', type:'image', placeholder:'https://...' },
+    { key:'escape_label',    label:'Escape Plan Name',             type:'text',     placeholder:'MAKAY Escape' },
+    { key:'escape_image',    label:'Escape Image',                 type:'image',    placeholder:'https://...' },
+    { key:'escape_perks',    label:'Escape Perks (one per line)',  type:'textarea', placeholder:'US$300 per year\n36 beach days a year\nUp to 12 guest days' },
+    { key:'lifestyle_label', label:'Lifestyle Plan Name',          type:'text',     placeholder:'MAKAY Lifestyle' },
+    { key:'lifestyle_image', label:'Lifestyle Image',              type:'image',    placeholder:'https://...' },
+    { key:'lifestyle_perks', label:'Lifestyle Perks (one per line)', type:'textarea', placeholder:'US$480 per year\n72 beach days a year\nUp to 24 guest days' },
+    { key:'signature_label', label:'Signature Plan Name',          type:'text',     placeholder:'MAKAY Signature' },
+    { key:'signature_image', label:'Signature Image',              type:'image',    placeholder:'https://...' },
+    { key:'signature_perks', label:'Signature Perks (one per line)', type:'textarea', placeholder:'US$60 per month or US$600 per year\n36 separate guest days' },
   ],
 };
 

@@ -8,6 +8,9 @@ import { MEMBERSHIP_PLANS, type MembershipPlan } from '@/lib/membershipPlans';
 import { DEFAULT_MEMBER_DISCOUNT_PERCENT } from '@/lib/membership';
 import { EXPERIENCES, EXTRA_ADDON } from '@/lib/reservationExperiences';
 
+/** New plans use the Bronze/Silver/Gold store discount rates unless they have their own row. */
+const LEGACY_RATE_TIER: Record<string, string> = { escape: 'bronze', lifestyle: 'silver', signature: 'gold' };
+
 /**
  * Sales chatbot support. The chat itself runs in n8n (webhook -> AI agent);
  * this app only proxies widget messages to n8n and serves n8n the catalog.
@@ -154,7 +157,7 @@ export async function buildChatbotCatalog() {
       months: MEMBERSHIP_DURATION_MONTHS[duration],
       total_usd: total,
     })),
-    store_member_discount_percent: discounts[p.key] ?? DEFAULT_MEMBER_DISCOUNT_PERCENT,
+    store_member_discount_percent: discounts[p.key] ?? discounts[LEGACY_RATE_TIER[p.key]] ?? DEFAULT_MEMBER_DISCOUNT_PERCENT,
     benefits: planBenefits(p),
     url: `${siteUrl}/products/${p.productId}`,
   }));
