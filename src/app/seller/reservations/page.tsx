@@ -23,6 +23,10 @@ interface Reservation {
   order_id: string | null;
   payment_status: string | null;
   order_payments: Array<{ method: string; amount: number; reference?: string; proof_id?: string }>;
+  sync_status: string | null;
+  sync_error: string | null;
+  api_documentno: string | null;
+  external_status: string | null;
 }
 
 const STATUS_COLOR: Record<string, string> = {
@@ -40,6 +44,7 @@ export default function SellerReservationsPage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<number | null>(null);
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState<number | null>(null);
   const tutorialStore = useTutorialStore();
   const tutorialUI = useTutorialOverlay('seller-reservations-tour');
 
@@ -80,6 +85,17 @@ export default function SellerReservationsPage() {
       body: JSON.stringify({ action }),
     }).catch(() => {});
     setReviewing(null);
+    load();
+  };
+
+  const retrySync = async (id: number) => {
+    setSyncing(id);
+    await fetch('/api/seller/reservations/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    }).catch(() => {});
+    setSyncing(null);
     load();
   };
 
@@ -227,6 +243,19 @@ export default function SellerReservationsPage() {
                   <td>
                     <span className="sp-status-dot" style={{ background: STATUS_COLOR[r.status] ?? '#9ca3af' }} />
                     <span className="sp-status-label">{['confirmed', 'attended', 'cancelled', 'pending_payment'].includes(r.status) ? tb(`status.${r.status}`) : r.status}</span>
+                    {r.sync_status === 'sent' && (
+                      <span className="sp-meta">{tb('restaurant.sent')} {r.api_documentno ?? ''}{r.external_status ? ` · ${r.external_status}` : ''}</span>
+                    )}
+                    {(r.sync_status === 'failed' || r.sync_status === 'sending') && (
+                      <>
+                        <span className="sp-meta" style={{ color: '#b45309' }}>
+                          {r.sync_status === 'failed' ? `${tb('restaurant.failed')}: ${r.sync_error ?? ''}` : tb('restaurant.sending')}
+                        </span>
+                        <button className="seller-btn-ghost" style={{ marginTop: 4 }} disabled={syncing === r.id} onClick={() => retrySync(r.id)}>
+                          {tb('restaurant.retry')}
+                        </button>
+                      </>
+                    )}
                   </td>
                   <td>
                     {r.status === 'confirmed' && (

@@ -739,6 +739,12 @@
       "actions": "Actions",
       "markAsAttended": "Mark as attended",
       "cancel": "Cancel",
+      "restaurant": {
+        "sent": "Sent to restaurant",
+        "failed": "Not sent",
+        "sending": "Sending to restaurant…",
+        "retry": "Retry sending"
+      },
       "payment": {
         "title": "Payment",
         "none": "No payment",
