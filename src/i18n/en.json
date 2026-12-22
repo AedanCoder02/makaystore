@@ -1623,12 +1623,18 @@
       "bronzePerks": "Full catalog access|Early drop access|5% credit back|Member QR card",
       "silverPerks": "Bronze perks|Priority event tickets|10% credit back|Beach club access",
       "goldPerks": "Silver perks|VIP event access|15% credit back|Personal stylist",
-      "desc": "Every tier unlocks new benefits. Shop more, earn more, access exclusive events and collections only available to Makay members.",
+      "desc": "Three yearly plans to live the beach club, with your people too. All include a standard awning for 4, towels, restrooms and showers.",
       "joinNow": "Join Now",
       "seeEvents": "See events",
       "cardLabel": "Membership Card",
       "allMembers": "All members",
-      "fromSpend": "From ${amount} total spend"
+      "fromSpend": "From ${amount} total spend",
+      "escapeLabel": "MAKAY Escape",
+      "lifestyleLabel": "MAKAY Lifestyle",
+      "signatureLabel": "MAKAY Signature",
+      "escapePerks": "US$300 per year|36 beach days a year|Up to 12 days transferable to guests|20% off eligible food and drinks|Digital credential and web reservations",
+      "lifestylePerks": "US$480 per year|72 beach days a year|Up to 24 days transferable to guests|20% off eligible food and drinks|Presales|1 location upgrade per year",
+      "signaturePerks": "US$60 per month or US$600 per year|Frequent personal use with a reservation|36 separate guest days|20% off eligible food and drinks|2 location upgrades per year|25% off MAKAY stays and vehicles"
     }
   },
   "payments": {

@@ -105,15 +105,20 @@ export const DEFAULT_MEMBER_DISCOUNT_PERCENT = 10;
 /**
  * Store discount (percent) for a client: 0 unless their paid membership is active.
  * The admin's per-client override wins, then the tier rate from membership_tier_config,
- * then DEFAULT_MEMBER_DISCOUNT_PERCENT.
+ * then DEFAULT_MEMBER_DISCOUNT_PERCENT. Escape, Lifestyle and Signature use the
+ * Bronze, Silver and Gold rates unless the admin gives them their own row.
  */
 export async function getMemberDiscountPercent(clerkId: string | null | undefined): Promise<number> {
   if (!clerkId) return 0;
   await ensureMembershipSchema();
+  await ensureMembershipProducts().catch(() => {});
   const rows = await sql`
     SELECT up.membership_tier, up.membership_expires_at, up.discount_override, mtc.discount_percent
     FROM user_profiles up
-    LEFT JOIN membership_tier_config mtc ON mtc.tier = up.membership_tier
+    LEFT JOIN membership_tier_config mtc ON mtc.tier = COALESCE(
+      (SELECT tier FROM membership_tier_config WHERE tier = up.membership_tier),
+      CASE up.membership_tier WHEN 'escape' THEN 'bronze' WHEN 'lifestyle' THEN 'silver' WHEN 'signature' THEN 'gold' END
+    )
     WHERE up.clerk_id = ${clerkId}
     LIMIT 1
   `;
@@ -149,8 +154,7 @@ let productsReady: Promise<void> | null = null;
 /**
  * Makes sure the Escape, Lifestyle and Signature products exist for this store,
  * retires the earlier Bronze/Silver/Gold products from sale (status 'archived',
- * existing members keep their tier), and gives the new tiers a member-discount
- * row the admin can adjust. Runs once per server instance.
+ * existing members keep their tier). Runs once per server instance.
  */
 export function ensureMembershipProducts(): Promise<void> {
   if (!productsReady) {
@@ -168,12 +172,12 @@ export function ensureMembershipProducts(): Promise<void> {
         UPDATE products SET status = 'archived', updated_at = NOW()
         WHERE id IN ('membership-bronze', 'membership-silver', 'membership-gold') AND status = 'active'
       `;
+      // Undo the 20% rows an earlier version seeded for the new tiers, only where an admin hasn't edited them.
       for (const plan of MEMBERSHIP_PLANS) {
         await sql`
-          INSERT INTO membership_tier_config (tier, discount_percent, label, color, description)
-          VALUES (${plan.key}, ${plan.fnbPercent}, ${plan.name}, ${plan.color}, ${'Membresía ' + plan.name})
-          ON CONFLICT (tier) DO NOTHING
-        `.catch(e => console.error('[membership] tier config row failed', plan.key, e));
+          DELETE FROM membership_tier_config
+          WHERE tier = ${plan.key} AND discount_percent = 20 AND label = ${plan.name} AND description = ${'Membresía ' + plan.name}
+        `.catch(e => console.error('[membership] tier config cleanup failed', plan.key, e));
       }
     })().catch(e => { productsReady = null; throw e; });
   }

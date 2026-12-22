@@ -1623,12 +1623,18 @@
       "bronzePerks": "Acceso completo al catálogo|Acceso anticipado|5% crédito de vuelta|Tarjeta QR de miembro",
       "silverPerks": "Beneficios Bronce|Boletos prioritarios a eventos|10% crédito de vuelta|Acceso al beach club",
       "goldPerks": "Beneficios Plata|Acceso VIP a eventos|15% crédito de vuelta|Estilista personal",
-      "desc": "Cada nivel desbloquea nuevos beneficios. Compra más, gana más, accede a eventos y colecciones exclusivas disponibles solo para miembros Makay.",
+      "desc": "Tres planes anuales para vivir el club frente al mar, también con los tuyos. Todos incluyen toldo estándar para 4, toallas, baños y duchas.",
       "joinNow": "Únete Ahora",
       "seeEvents": "Ver eventos",
       "cardLabel": "Tarjeta de Membresía",
       "allMembers": "Todos los miembros",
-      "fromSpend": "Desde ${amount} en compras"
+      "fromSpend": "Desde ${amount} en compras",
+      "escapeLabel": "MAKAY Escape",
+      "lifestyleLabel": "MAKAY Lifestyle",
+      "signatureLabel": "MAKAY Signature",
+      "escapePerks": "US$300 al año|36 días de playa al año|Hasta 12 días cedibles a invitados|20% en alimentos y bebidas elegibles|Credencial digital y reservas web",
+      "lifestylePerks": "US$480 al año|72 días de playa al año|Hasta 24 días cedibles a invitados|20% en alimentos y bebidas elegibles|Preventas|1 upgrade de ubicación al año",
+      "signaturePerks": "US$60 al mes o US$600 al año|Uso personal frecuente con reserva|36 días cedibles a invitados, aparte|20% en alimentos y bebidas elegibles|2 upgrades de ubicación al año|25% en estadías y vehículos MAKAY"
     }
   },
   "payments": {
