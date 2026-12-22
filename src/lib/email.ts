@@ -32,9 +32,11 @@ interface MembershipEmailData {
 
 const TIER_LABEL: Record<string, string> = {
   bronze: 'Bronce', silver: 'Plata', gold: 'Oro', vip: 'VIP',
+  escape: 'MAKAY Escape', lifestyle: 'MAKAY Lifestyle', signature: 'MAKAY Signature',
 };
+const NEW_PLAN_TIERS = ['escape', 'lifestyle', 'signature'];
 const DURATION_LABEL: Record<string, string> = {
-  trimestral: '3 meses', semestral: '6 meses', anual: '12 meses',
+  mensual: '1 mes', trimestral: '3 meses', semestral: '6 meses', anual: '12 meses',
 };
 
 export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
@@ -122,7 +124,9 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
             <!-- Tier benefits -->
             <div style="background:#f9f4ef;border-radius:12px;padding:20px 24px;margin-bottom:28px;">
               <p style="font-family:Arial,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#9c8070;margin:0 0 12px;">Tus Beneficios Exclusivos — Membresía ${tierLabel}</p>
-              ${data.tier === 'bronze' ? `
+              ${NEW_PLAN_TIERS.includes(data.tier) ? TIER_BENEFITS_ES[data.tier].map(b => `
+                <p style="font-family:Arial,sans-serif;font-size:13px;color:#2C2C2C;margin:0 0 8px;">✓ ${b}</p>`).join('')
+              : data.tier === 'bronze' ? `
                 <p style="font-family:Arial,sans-serif;font-size:13px;color:#2C2C2C;margin:0 0 8px;">✓ 10% de descuento en todos nuestros productos y servicios</p>
                 <p style="font-family:Arial,sans-serif;font-size:13px;color:#2C2C2C;margin:0 0 8px;">✓ Priority Access: Reservas prioritarias en fechas especiales y eventos</p>
                 <p style="font-family:Arial,sans-serif;font-size:13px;color:#2C2C2C;margin:0;">✓ Acceso Exclusivo: Invitación a nuestras catas y eventos cerrados</p>
@@ -174,6 +178,25 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
 }
 
 const TIER_BENEFITS_ES: Record<string, string[]> = {
+  escape: [
+    '36 días de playa al año, hasta 12 cedibles a invitados.',
+    'Toldo estándar para 4, toallas, baños y duchas.',
+    '20% en alimentos y bebidas elegibles.',
+    'Credencial digital, reservas web, aliados activos y agenda del club.',
+  ],
+  lifestyle: [
+    '72 días de playa al año, hasta 24 cedibles a invitados.',
+    'Toldo estándar para 4, toallas, baños y duchas.',
+    '20% en alimentos y bebidas elegibles.',
+    'Preventas, preferencias guardadas y 1 upgrade de ubicación al año.',
+  ],
+  signature: [
+    'Uso personal frecuente con reserva y 36 días cedibles a invitados, aparte.',
+    'Toldo estándar para 4, toallas, baños y duchas.',
+    '20% en alimentos y bebidas elegibles.',
+    'Atención personalizada, reservas y preventas anticipadas, 2 upgrades al año.',
+    '25% en estadías y vehículos MAKAY.',
+  ],
   bronze: [
     '10% de descuento en todos los productos y servicios.',
     'Priority Access: reservas prioritarias en fechas especiales y eventos.',
@@ -205,6 +228,25 @@ const TIER_BENEFITS_ES: Record<string, string[]> = {
 };
 
 const TIER_BENEFITS_EN: Record<string, string[]> = {
+  escape: [
+    '36 beach days a year, up to 12 transferable to guests.',
+    'Standard awning for 4, towels, restrooms and showers.',
+    '20% off eligible food and drinks.',
+    'Digital credential, web reservations, active partners and club agenda.',
+  ],
+  lifestyle: [
+    '72 beach days a year, up to 24 transferable to guests.',
+    'Standard awning for 4, towels, restrooms and showers.',
+    '20% off eligible food and drinks.',
+    'Presales, saved preferences and 1 location upgrade per year.',
+  ],
+  signature: [
+    'Frequent personal use with a reservation, plus 36 separate guest days.',
+    'Standard awning for 4, towels, restrooms and showers.',
+    '20% off eligible food and drinks.',
+    'Personal attention, early reservations and presales, 2 upgrades per year.',
+    '25% off MAKAY stays and vehicles.',
+  ],
   bronze: [
     '10% discount on all products and services.',
     'Priority Access: priority reservations for special dates and events.',
@@ -236,7 +278,7 @@ const TIER_BENEFITS_EN: Record<string, string[]> = {
 };
 
 const DURATION_LABEL_EN: Record<string, string> = {
-  trimestral: '3 months', semestral: '6 months', anual: '12 months',
+  mensual: '1 month', trimestral: '3 months', semestral: '6 months', anual: '12 months',
 };
 
 function legalFooterHtml(locale: string = 'es'): string {

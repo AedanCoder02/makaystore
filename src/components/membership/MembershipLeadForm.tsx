@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, ArrowRight, MessageCircle, Percent, Umbrella, Trophy, Star, Lock, Award } from 'lucide-react';
+import { X, ArrowRight, MessageCircle, Check } from 'lucide-react';
+import { PLAN_BY_KEY, PLAN_BENEFIT_IDS, planHasBenefit, type PlanKey } from '@/lib/membershipPlans';
+import { usePlanCopy } from '@/components/membership/usePlanCopy';
 
 const WA_LINK = 'https://wa.me/584142966058';
 
@@ -12,51 +14,17 @@ interface LeadData {
   tier: string;
 }
 
-type Tier = 'bronze' | 'silver' | 'gold';
-
-const TIER_COLOR: Record<Tier, string> = {
-  bronze: '#CD7F32',
-  silver: '#A8A9AD',
-  gold:   '#D4AF37',
-};
-
-const TIER_LABEL: Record<Tier, string> = {
-  bronze: 'Bronce',
-  silver: 'Plata',
-  gold:   'Oro',
-};
-
-const TIER_BENEFITS: Record<Tier, Array<{ icon: React.ComponentType<{ size?: number; color?: string }>; text: string }>> = {
-  bronze: [
-    { icon: Percent,  text: '10% de descuento en todos nuestros productos y servicios' },
-    { icon: Star,     text: 'Priority Access: Reservas prioritarias en fechas especiales y eventos' },
-    { icon: Lock,     text: 'Acceso Exclusivo: Invitación a nuestras catas y eventos cerrados' },
-  ],
-  silver: [
-    { icon: Umbrella, text: 'Toldo GRATIS durante la temporada baja' },
-    { icon: Percent,  text: '10% de descuento en todos nuestros productos y servicios' },
-    { icon: Star,     text: 'Priority Access: Reservas prioritarias en fechas especiales y eventos' },
-    { icon: Lock,     text: 'Acceso Exclusivo: Invitación a nuestras catas y eventos cerrados' },
-  ],
-  gold: [
-    { icon: Umbrella, text: 'Toldo GRATIS durante la temporada baja' },
-    { icon: Percent,  text: '10% de descuento en todos nuestros productos y servicios' },
-    { icon: Star,     text: 'Priority Access: Reservas prioritarias en fechas especiales y eventos' },
-    { icon: Lock,     text: 'Acceso Exclusivo: Invitación a nuestras catas y eventos cerrados' },
-    { icon: Trophy,   text: 'Acceso Deportivo GRATIS: Canchas de Beach Tennis y Voleibol de playa' },
-    { icon: Award,    text: 'Descuentos Exclusivos en todas nuestras marcas aliadas' },
-  ],
-};
-
 interface Props {
-  tier: Tier;
+  tier: PlanKey;
   onClose: () => void;
 }
 
 export default function MembershipLeadForm({ tier, onClose }: Props) {
-  const color = TIER_COLOR[tier];
-  const label = TIER_LABEL[tier];
-  const benefits = TIER_BENEFITS[tier];
+  const plan = PLAN_BY_KEY[tier];
+  const color = plan.color;
+  const label = plan.name;
+  const { benefitValue } = usePlanCopy();
+  const benefits = PLAN_BENEFIT_IDS.filter(id => planHasBenefit(plan, id)).map(id => benefitValue(plan, id));
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -94,7 +62,7 @@ export default function MembershipLeadForm({ tier, onClose }: Props) {
 
   const handleBuy = () => {
     saveLead();
-    window.location.href = `/products?category=membresia&tier=${tier}`;
+    window.location.href = `/products/${plan.productId}`;
   };
 
   const handleAdvisor = () => {
@@ -125,9 +93,9 @@ export default function MembershipLeadForm({ tier, onClose }: Props) {
 
         {/* Benefits summary */}
         <div style={{ padding: '1rem 1.75rem', borderBottom: '1px solid #f0ebe4', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          {benefits.map(({ icon: Icon, text }) => (
+          {benefits.map(text => (
             <div key={text} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <Icon size={14} color={color} />
+              <Check size={14} color={color} />
               <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.82rem', color: 'var(--makay-dark-navy)' }}>{text}</span>
             </div>
           ))}

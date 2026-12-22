@@ -15,18 +15,22 @@ interface Props {
   product: Product;
 }
 
-import { MEMBERSHIP_MONTHLY, MEMBERSHIP_DURATION_MONTHS as DURATION_MONTHS } from '@/lib/pricing';
+import { membershipPrice } from '@/lib/pricing';
+import { PLAN_BY_PRODUCT, PLAN_BENEFIT_IDS, planHasBenefit } from '@/lib/membershipPlans';
+import { usePlanCopy } from '@/components/membership/usePlanCopy';
 import { useSiteContent } from '@/components/providers/SiteContentProvider';
-const DURATION_LABELS: Record<string, string> = { trimestral: '3 meses', semestral: '6 meses', anual: '1 año' };
 
 export default function ProductDetail({ product }: Props) {
   const [selectedVariant, setSelectedVariant] = useState(0);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
   const [viewMode, setViewMode] = useState<'photo' | '3d'>('photo');
-  const [membershipDuration, setMembershipDuration] = useState<string>('trimestral');
+  const plan = PLAN_BY_PRODUCT[product.id];
+  const [membershipDuration, setMembershipDuration] = useState<string>(plan?.defaultDuration ?? 'anual');
   const t = useTranslations('storefront');
-  const isMembership = product.id.startsWith('membership-');
+  const { t: tp, benefitTitle, benefitValue } = usePlanCopy();
+  const isMembership = !!plan;
+  const planDurations = plan ? (['mensual', 'anual'] as const).filter(d => plan.prices[d] !== undefined) : [];
 
   const { text } = useSiteContent();
   const addToCartLabel = text('page:product-detail:content:addToCart');
@@ -36,7 +40,7 @@ export default function ProductDetail({ product }: Props) {
   const currentVariant = product.variants[selectedVariant];
   const basePrice = currentVariant?.price ?? product.price;
   const displayPrice = isMembership
-    ? (MEMBERSHIP_MONTHLY[product.id] ?? basePrice / 3) * DURATION_MONTHS[membershipDuration]
+    ? (membershipPrice(product.id, membershipDuration) ?? basePrice)
     : basePrice;
   const stock = product.stock;
 
@@ -90,7 +94,15 @@ export default function ProductDetail({ product }: Props) {
           </div>
 
           <div className="product-description">
+            {plan ? <p><strong>{tp(`plan.${plan.key}.tagline`)}</strong></p> : null}
             <p>{product.description}</p>
+            {plan && (
+              <ul className="pd-plan-benefits">
+                {PLAN_BENEFIT_IDS.filter(id => planHasBenefit(plan, id)).map(id => (
+                  <li key={id}><span>{benefitTitle(id)}</span>{benefitValue(plan, id)}</li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="product-price">
@@ -111,20 +123,27 @@ export default function ProductDetail({ product }: Props) {
             onChange={setSelectedQuantity}
           />
 
-          {isMembership && (
+          {plan && planDurations.length > 1 && (
             <div className="membership-duration-selector">
-              {(['trimestral', 'semestral', 'anual'] as const).map(d => (
+              {planDurations.map(d => (
                 <button
                   key={d}
                   type="button"
                   className={`duration-btn${membershipDuration === d ? ' active' : ''}`}
                   onClick={() => setMembershipDuration(d)}
                 >
-                  {DURATION_LABELS[d]}
-                  <span className="duration-price">${((MEMBERSHIP_MONTHLY[product.id] ?? 0) * DURATION_MONTHS[d]).toFixed(0)}</span>
+                  {tp(`duration.${d}`)}
+                  <span className="duration-price">${(plan.prices[d] ?? 0).toFixed(0)}</span>
                 </button>
               ))}
             </div>
+          )}
+          {plan && (
+            <p className="pd-plan-note">
+              {membershipDuration === 'mensual'
+                ? tp('monthlyNote', { total: (plan.prices.mensual ?? 0) * 12 })
+                : tp('oneTime')}
+            </p>
           )}
 
           <button className="add-to-cart-btn" onClick={handleAddToCart} disabled={stock === 0}>

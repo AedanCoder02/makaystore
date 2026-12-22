@@ -4,6 +4,8 @@
  * never trusted.
  */
 
+import { PLAN_BY_PRODUCT } from '@/lib/membershipPlans';
+
 export const SHIPPING_OPTIONS = [
   { id: 'standard', cost: 5 },
   { id: 'express', cost: 15 },
@@ -16,20 +18,16 @@ export function getShippingCost(method: string): number {
   return SHIPPING_OPTIONS.find(o => o.id === method)?.cost ?? 0;
 }
 
-/** Monthly membership price (USD) by product id. */
-export const MEMBERSHIP_MONTHLY: Record<string, number> = {
-  'membership-bronze': 50,
-  'membership-silver': 100,
-  'membership-gold': 150,
-};
+/**
+ * Membership periods. `mensual` is Signature's monthly payment (each payment
+ * activates one month); trimestral and semestral remain for earlier tiers.
+ */
+export const MEMBERSHIP_DURATION_MONTHS: Record<string, number> = { mensual: 1, trimestral: 3, semestral: 6, anual: 12 };
 
-export const MEMBERSHIP_DURATION_MONTHS: Record<string, number> = { trimestral: 3, semestral: 6, anual: 12 };
-
+/** Price (USD) of a membership product for a duration, or null if that plan is not sold for it. */
 export function membershipPrice(productId: string, duration: string): number | null {
-  const monthly = MEMBERSHIP_MONTHLY[productId];
-  const months = MEMBERSHIP_DURATION_MONTHS[duration];
-  if (monthly === undefined || months === undefined) return null;
-  return monthly * months;
+  const price = PLAN_BY_PRODUCT[productId]?.prices[duration as 'mensual' | 'anual'];
+  return price === undefined ? null : price;
 }
 
 export function roundMoney(n: number): number {

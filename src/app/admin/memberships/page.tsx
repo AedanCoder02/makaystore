@@ -37,9 +37,10 @@ interface WalletConfig {
 
 const TIER_COLOR: Record<string, string> = {
   free: '#A89080', bronze: '#CD7F32', silver: '#A8A9AD', gold: '#D4AF37', vip: '#D4A574',
+  escape: '#6FA3A0', lifestyle: '#C9A27E', signature: '#B98D5E',
 };
 
-const TIER_ORDER = ['free', 'bronze', 'silver', 'gold', 'vip'];
+const TIER_ORDER = ['free', 'escape', 'lifestyle', 'signature', 'bronze', 'silver', 'gold', 'vip'];
 
 type Tab = 'overview' | 'discounts' | 'members' | 'config';
 

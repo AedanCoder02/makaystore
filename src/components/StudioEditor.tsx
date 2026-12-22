@@ -143,15 +143,9 @@ const CONTENT_FIELDS: Record<string, {key:string;label:string;type:'text'|'texta
   memberships: [
     { key:'heading',        label:'Section Heading',           type:'text',     placeholder:'Join the Beach Club' },
     { key:'tag_label',      label:'Tag Label (small caps)',    type:'text',     placeholder:'Membership Program' },
-    { key:'bronze_label',   label:'Bronze Tier Name',          type:'text',     placeholder:'Bronze' },
-    { key:'bronze_image',   label:'Bronze Image',               type:'image',    placeholder:'https://...' },
-    { key:'bronze_perks',   label:'Bronze Perks (one per line)', type:'textarea', placeholder:'Full catalog access\nEarly drop access\n5% credit back' },
-    { key:'silver_label',   label:'Silver Tier Name',          type:'text',     placeholder:'Silver' },
-    { key:'silver_image',   label:'Silver Image',               type:'image',    placeholder:'https://...' },
-    { key:'silver_perks',   label:'Silver Perks (one per line)', type:'textarea', placeholder:'Bronze perks\nPriority event tickets\n10% credit back' },
-    { key:'gold_label',     label:'Gold Tier Name',            type:'text',     placeholder:'Gold' },
-    { key:'gold_image',     label:'Gold Image',                 type:'image',    placeholder:'https://...' },
-    { key:'gold_perks',     label:'Gold Perks (one per line)', type:'textarea', placeholder:'Silver perks\nVIP event access\n15% credit back' },
+    { key:'escape_image',    label:'Escape Image',    type:'image', placeholder:'https://...' },
+    { key:'lifestyle_image', label:'Lifestyle Image', type:'image', placeholder:'https://...' },
+    { key:'signature_image', label:'Signature Image', type:'image', placeholder:'https://...' },
   ],
 };
 
