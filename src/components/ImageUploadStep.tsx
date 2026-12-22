@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { shrinkImage } from '@/lib/shrinkImage';
 import { Upload, X, ImageIcon, Loader } from 'lucide-react';
 
 export default function ImageUploadStep({
@@ -31,14 +32,16 @@ export default function ImageUploadStep({
     onImageUploaded('');
 
     try {
-      // Upload to FAL storage via our server route
+      // Upload via our server route
       const form = new FormData();
-      form.append('file', file);
+      form.append('file', await shrinkImage(file));
       const res = await fetch('/api/admin/upload-image', { method: 'POST', body: form });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Upload failed');
-      setUploadedUrl(data.url);
-      onImageUploaded(data.url);
+      // The 3D generator fetches the image itself, so it needs an absolute URL.
+      const url = new URL(data.url, window.location.origin).href;
+      setUploadedUrl(url);
+      onImageUploaded(url);
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Upload failed');
       setPreview('');
