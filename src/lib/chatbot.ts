@@ -3,7 +3,8 @@ import sql from '@/lib/db';
 import { STORE_LOCATION } from '@/lib/location';
 import { ensureEventsSchema, EVENT_CLUB, UPCOMING_GRACE } from '@/lib/events';
 import { getPaymentSettings, enabledMethods } from '@/lib/payments';
-import { MEMBERSHIP_MONTHLY, MEMBERSHIP_DURATION_MONTHS, SHIPPING_OPTIONS, membershipPrice } from '@/lib/pricing';
+import { MEMBERSHIP_DURATION_MONTHS, SHIPPING_OPTIONS } from '@/lib/pricing';
+import { MEMBERSHIP_PLANS, type MembershipPlan } from '@/lib/membershipPlans';
 import { DEFAULT_MEMBER_DISCOUNT_PERCENT } from '@/lib/membership';
 import { EXPERIENCES, EXTRA_ADDON } from '@/lib/reservationExperiences';
 
@@ -29,20 +30,27 @@ export function isValidChatbotSecret(value: string | null): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Public tier benefits. Keep in sync with BENEFIT_TIERS in src/app/membership/page.tsx. */
-const MEMBERSHIP_BENEFITS: Record<string, string[]> = {
-  bronze: [
-    'Descuento de miembro en productos y servicios de la tienda',
-    'Reservas prioritarias en fechas especiales y eventos',
-    'Invitación a catas y eventos cerrados',
-  ],
-  silver: ['Todo lo de Bronce', 'Toldo GRATIS durante la temporada baja'],
-  gold: [
-    'Todo lo de Plata',
-    'Acceso GRATIS a canchas de Beach Tennis y Voleibol de playa',
-    'Descuentos exclusivos en marcas aliadas',
-  ],
-};
+/** Public plan benefits (proposal of 22 Dec 2026). Values come from lib/membershipPlans. */
+function planBenefits(p: MembershipPlan): string[] {
+  const out = [
+    p.beachDays === null
+      ? `Uso personal frecuente con reserva y ${p.guestDays} días cedibles adicionales para autorizados`
+      : `${p.beachDays} días de playa al año; hasta ${p.guestDays} cedibles a autorizados dentro del total`,
+    'Toldo estándar para hasta cuatro personas, toallas, baños y duchas habilitados',
+    `${p.fnbPercent}% en alimentos y bebidas elegibles para el grupo registrado`,
+    'Credencial digital, reservas y autorizaciones en la web; aliados activos y agenda del club; bienvenida de miembro',
+  ];
+  if (p.key !== 'escape') out.push(`Preventas, preferencias registradas y ${p.upgrades} mejora(s) de ubicación al año según disponibilidad`);
+  if (p.key === 'signature') out.push(`Atención personal; ${p.staysPercent}% en hospedajes MAKAY y ${p.vehiclesPercent}% en alquiler de vehículos MAKAY`);
+  return out;
+}
+
+const MEMBERSHIP_RULES_ES = [
+  'Un día equivale a una reserva para hasta cuatro personas. Cuatro autorizados no son cuatro toldos; un segundo toldo se contrata aparte.',
+  'Con titular: el socio viene con hasta tres invitados y usa una visita personal. Sin titular: envía hasta cuatro personas y usa un día cedible.',
+  'Primera línea, tipis, consumos y eventos especiales se contratan según sus condiciones. La membresía no incluye alojamiento, vehículo ni consumo ilimitado.',
+  'Signature mensual: US$60 al mes con compromiso de doce meses (US$720); pago anual US$600.',
+];
 
 const MANUAL_METHOD_LABELS: Record<string, string> = {
   stripe: 'Tarjeta (Stripe)',
@@ -137,22 +145,19 @@ export async function buildChatbotCatalog() {
       };
     });
 
-  const memberships = Object.entries(MEMBERSHIP_MONTHLY).map(([productId, monthly]) => {
-    const tier = productId.slice('membership-'.length);
-    return {
-      tier,
-      product_id: productId,
-      monthly_reference_usd: monthly,
-      plans: Object.keys(MEMBERSHIP_DURATION_MONTHS).map(duration => ({
-        duration,
-        months: MEMBERSHIP_DURATION_MONTHS[duration],
-        total_usd: membershipPrice(productId, duration),
-      })),
-      member_discount_percent: discounts[tier] ?? DEFAULT_MEMBER_DISCOUNT_PERCENT,
-      benefits: MEMBERSHIP_BENEFITS[tier] ?? [],
-      url: `${siteUrl}/products/${productId}`,
-    };
-  });
+  const memberships = MEMBERSHIP_PLANS.map(p => ({
+    tier: p.key,
+    name: p.name,
+    product_id: p.productId,
+    plans: Object.entries(p.prices).map(([duration, total]) => ({
+      duration,
+      months: MEMBERSHIP_DURATION_MONTHS[duration],
+      total_usd: total,
+    })),
+    store_member_discount_percent: discounts[p.key] ?? DEFAULT_MEMBER_DISCOUNT_PERCENT,
+    benefits: planBenefits(p),
+    url: `${siteUrl}/products/${p.productId}`,
+  }));
 
   const events = eventRows.map((e: any) => {
     const capacity = Number(e.capacity ?? 0);
@@ -198,7 +203,7 @@ export async function buildChatbotCatalog() {
     },
     how_to_buy: [
       `Productos: abrir el producto, elegir opción, "Agregar al carrito", luego ${siteUrl}/cart y Checkout.`,
-      `Membresías: abrir la membresía, elegir plan (trimestral, semestral o anual) y pagar en Checkout. El descuento de miembro aplica en compras posteriores, una vez confirmado el pago de la membresía.`,
+      `Membresías: abrir la membresía (Escape US$300/año, Lifestyle US$480/año, Signature US$60/mes o US$600/año) y pagar en Checkout. El descuento de miembro aplica en compras posteriores, una vez confirmado el pago de la membresía.`,
       `Eventos: abrir el evento y comprar las entradas; se pagan en Checkout.`,
       `Reservas de playa (tipis, sombras, Oro, Plata, Lobby): reservar en ${siteUrl}/reservations eligiendo fecha y número de personas; se paga el 100% en la misma pagina para asegurarla.`,
       'Pagos manuales (Pago Móvil, transferencia, Zelle, Binance Pay ID): el Checkout muestra los datos de pago; el cliente paga y sube el comprobante, y el equipo lo verifica.',
@@ -207,6 +212,7 @@ export async function buildChatbotCatalog() {
     payment_instructions: clip(payments.instructions, 500),
     shipping_usd: Object.fromEntries(SHIPPING_OPTIONS.map(o => [o.id, o.cost])),
     memberships,
+    membership_rules: MEMBERSHIP_RULES_ES,
     products,
     events,
     reservations,

@@ -1,9 +1,17 @@
 import sql from '@/lib/db';
 import { MEMBERSHIP_DURATION_MONTHS } from '@/lib/pricing';
+import { MEMBERSHIP_PLANS, planEntryPrice } from '@/lib/membershipPlans';
+import { STORE_LOCATION } from '@/lib/location';
 
-/** Tiers that count as a membership (free/member are the default, non-member states). */
-export const PAID_TIERS = ['bronze', 'silver', 'gold', 'vip'] as const;
-export const TIER_RANK: Record<string, number> = { free: 0, member: 0, bronze: 1, silver: 2, gold: 3, vip: 4 };
+/**
+ * Tiers that count as a membership (free/member are the default, non-member states).
+ * escape/lifestyle/signature are the plans on sale; bronze/silver/gold/vip are earlier
+ * tiers that existing members keep until they expire.
+ */
+export const PAID_TIERS = ['escape', 'lifestyle', 'signature', 'bronze', 'silver', 'gold', 'vip'] as const;
+export const TIER_RANK: Record<string, number> = {
+  free: 0, member: 0, escape: 1, bronze: 1, lifestyle: 2, silver: 2, signature: 3, gold: 3, vip: 4,
+};
 
 export function isPaidTier(tier: string | null | undefined): boolean {
   return !!tier && (PAID_TIERS as readonly string[]).includes(tier);
@@ -114,4 +122,60 @@ export async function getMemberDiscountPercent(clerkId: string | null | undefine
   const raw = p.discount_override ?? p.discount_percent ?? DEFAULT_MEMBER_DISCOUNT_PERCENT;
   const pct = Number(raw);
   return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+}
+
+const PLAN_PRODUCT_COPY: Record<string, { title: string; description: string; sku: string; image: string }> = {
+  'membership-escape': {
+    title: 'MAKAY Escape',
+    description: 'Tu lugar en la isla, también para los tuyos. 36 días de playa al año, hasta 12 cedibles a tus autorizados, toldo para cuatro, 20% en alimentos y bebidas elegibles. US$300 al año.',
+    sku: 'MEM-ESCAPE',
+    image: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025011_3811970f-3e59-49fb-9c36-e9d66f33d8ad.png',
+  },
+  'membership-lifestyle': {
+    title: 'MAKAY Lifestyle',
+    description: 'Cada regreso, una nueva razón para quedarte. 72 días de playa al año, hasta 24 cedibles, 20% en alimentos y bebidas elegibles, preventas y una mejora de ubicación anual. US$480 al año.',
+    sku: 'MEM-LIFESTYLE',
+    image: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025018_a90c7985-632b-45b3-af61-3982b4a580e6.png',
+  },
+  'membership-signature': {
+    title: 'MAKAY Signature',
+    description: 'La vida de club, frente al mar. Uso personal frecuente con reserva, 36 días cedibles, atención personal, 20% en alimentos y bebidas elegibles, 25% en hospedajes y vehículos MAKAY. US$60 al mes o US$600 al año.',
+    sku: 'MEM-SIGNATURE',
+    image: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025024_d50b049e-ae8b-481e-a3d8-e015ab48c01c.png',
+  },
+};
+
+let productsReady: Promise<void> | null = null;
+/**
+ * Makes sure the Escape, Lifestyle and Signature products exist for this store,
+ * retires the earlier Bronze/Silver/Gold products from sale (status 'archived',
+ * existing members keep their tier), and gives the new tiers a member-discount
+ * row the admin can adjust. Runs once per server instance.
+ */
+export function ensureMembershipProducts(): Promise<void> {
+  if (!productsReady) {
+    productsReady = (async () => {
+      for (const plan of MEMBERSHIP_PLANS) {
+        const c = PLAN_PRODUCT_COPY[plan.productId];
+        const price = planEntryPrice(plan).price;
+        await sql`
+          INSERT INTO products (id, title, description, price, image, sku, category, stock, status, variants, location)
+          VALUES (${plan.productId}, ${c.title}, ${c.description}, ${price}, ${c.image}, ${c.sku}, 'membership', 9999, 'active', '[]', ${STORE_LOCATION})
+          ON CONFLICT (id) DO NOTHING
+        `;
+      }
+      await sql`
+        UPDATE products SET status = 'archived', updated_at = NOW()
+        WHERE id IN ('membership-bronze', 'membership-silver', 'membership-gold') AND status = 'active'
+      `;
+      for (const plan of MEMBERSHIP_PLANS) {
+        await sql`
+          INSERT INTO membership_tier_config (tier, discount_percent, label, color, description)
+          VALUES (${plan.key}, ${plan.fnbPercent}, ${plan.name}, ${plan.color}, ${'Membresía ' + plan.name})
+          ON CONFLICT (tier) DO NOTHING
+        `.catch(e => console.error('[membership] tier config row failed', plan.key, e));
+      }
+    })().catch(e => { productsReady = null; throw e; });
+  }
+  return productsReady;
 }

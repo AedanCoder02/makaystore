@@ -205,6 +205,7 @@ export default function ClientProfile() {
   const tierNames: Record<string, string> = {
     free: tm('tier.free'), member: tm('tier.free'), bronze: tm('tier.bronze'),
     silver: tm('tier.silver'), gold: tm('tier.gold'), vip: tm('tier.vip'),
+    escape: tm('tier.escape'), lifestyle: tm('tier.lifestyle'), signature: tm('tier.signature'),
   };
   const tierLabel = tierNames[membership.tier] ?? tierNames.free;
   const badgeTier = membership.active ? membership.tier : 'free';

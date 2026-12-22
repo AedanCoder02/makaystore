@@ -1,6 +1,8 @@
 import sql from '@/lib/db';
 import { STORE_LOCATION } from '@/lib/location';
 import { getShippingCost, membershipPrice, roundMoney } from '@/lib/pricing';
+import { ensureMembershipProducts } from '@/lib/membership';
+import { PLAN_BY_PRODUCT } from '@/lib/membershipPlans';
 import { ensureEventsSchema, parseEventProductId, UPCOMING_GRACE } from '@/lib/events';
 import { ensureReservationSchema, parseReservationProductId } from '@/lib/reservationPayments';
 
@@ -86,6 +88,7 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
       });
     }
   }
+  if (ids.some(id => id.startsWith('membership-'))) await ensureMembershipProducts();
   const rows = ids.length
     ? await sql`
         SELECT p.id, p.title, p.category, p.variants,
@@ -126,7 +129,7 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
     let unit = Number(row.price);
 
     if (productId.startsWith('membership-')) {
-      const duration = String(raw.duration ?? 'trimestral');
+      const duration = String(raw.duration ?? PLAN_BY_PRODUCT[productId]?.defaultDuration ?? 'anual');
       const p = membershipPrice(productId, duration);
       if (p === null) throw new PricingError('Duración de membresía inválida');
       return {

@@ -2,11 +2,13 @@ import { notFound } from 'next/navigation';
 import sql from '@/lib/db';
 import ProductDetail from '@/components/ProductDetail';
 import { STORE_LOCATION } from '@/lib/location';
+import { ensureMembershipProducts } from '@/lib/membership';
 
 type Params = Promise<{ id: string }>;
 
 export default async function ProductPage(props: { params: Params }) {
   const { id } = await props.params;
+  if (id.startsWith('membership-')) await ensureMembershipProducts().catch(e => console.error('[product page] membership products', e));
 
   const rows = await sql`
     SELECT
