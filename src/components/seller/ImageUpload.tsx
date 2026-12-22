@@ -2,6 +2,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useRef, useState } from 'react';
+import { shrinkImage } from '@/lib/shrinkImage';
 import { Upload, X, Loader } from 'lucide-react';
 
 interface Props {
@@ -23,7 +24,7 @@ export default function ImageUpload({ value, onChange, label = 'Image' }: Props)
     setUploading(true); setError('');
     try {
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', await shrinkImage(file));
       const res = await fetch('/api/admin/upload-image', { method: 'POST', body: fd });
       if (!res.ok) throw new Error((await res.json()).error ?? tu('uploadFailed'));
       const { url } = await res.json();
