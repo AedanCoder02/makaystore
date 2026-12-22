@@ -2,6 +2,7 @@ import sql from '@/lib/db';
 import { STORE_LOCATION } from '@/lib/location';
 import { getShippingCost, membershipPrice, roundMoney } from '@/lib/pricing';
 import { ensureEventsSchema, parseEventProductId, UPCOMING_GRACE } from '@/lib/events';
+import { ensureReservationSchema, parseReservationProductId } from '@/lib/reservationPayments';
 
 export interface IncomingItem {
   productId?: unknown;
@@ -45,7 +46,28 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
 
   const allIds = [...new Set(items.map(i => String(i.productId ?? '')))].filter(Boolean);
   const eventIds = allIds.map(parseEventProductId).filter((n): n is number => n !== null);
-  const ids = allIds.filter(id => parseEventProductId(id) === null);
+  const reservationIds = allIds.map(parseReservationProductId).filter((n): n is number => n !== null);
+  const ids = allIds.filter(id => parseEventProductId(id) === null && parseReservationProductId(id) === null);
+
+  // A beach reservation is paid on its own: one line, priced from its row, no shipping.
+  if (reservationIds.length && items.length > 1) throw new PricingError('La reserva se paga por separado');
+  const reservationsById = new Map<string, { title: string; price: number }>();
+  if (reservationIds.length) {
+    await ensureReservationSchema();
+    const rRows = await sql`
+      SELECT r.id, r.experience_name, r.reservation_date, r.reservation_time, r.total_price
+      FROM reservations r
+      LEFT JOIN orders o ON o.id = r.order_id
+      WHERE r.id IN ${sql(reservationIds)} AND r.status = 'pending_payment'
+        AND (r.order_id IS NULL OR o.payment_status = 'awaiting_payment')
+    `;
+    for (const r of rRows) {
+      reservationsById.set(`reservation-${r.id}`, {
+        title: `${r.experience_name ?? 'Reserva'} · ${String(r.reservation_date).slice(0, 10)} ${r.reservation_time}`,
+        price: Number(r.total_price),
+      });
+    }
+  }
 
   // Event tickets are priced from the events table and capped by remaining capacity.
   const eventsById = new Map<string, { title: string; price: number; remaining: number }>();
@@ -89,6 +111,14 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
         title: ev.title, category: 'event',
       };
     }
+    const reservation = reservationsById.get(productId);
+    if (reservation) {
+      if (!(reservation.price > 0)) throw new PricingError('Precio inválido');
+      return {
+        productId, variantId: productId, quantity: 1, price: roundMoney(reservation.price),
+        title: reservation.title, category: 'reservation',
+      };
+    }
     const row = byId.get(productId);
     if (!row) throw new PricingError('Un producto del carrito ya no está disponible');
 
@@ -119,7 +149,7 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
   });
 
   const subtotal = roundMoney(priced.reduce((s, i) => s + i.price * i.quantity, 0));
-  const shippingCost = getShippingCost(shippingMethod);
+  const shippingCost = reservationIds.length ? 0 : getShippingCost(shippingMethod);
   const discount = roundMoney(memberDiscount(priced, discountPercent));
   return {
     items: priced, subtotal, discount, discountPercent: discount > 0 ? discountPercent : 0,
@@ -127,14 +157,14 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
   };
 }
 
-/** Member discount applies to store products only, not memberships or event tickets. */
+/** Member discount applies to store products only, not memberships, event tickets or reservations. */
 export function memberDiscount(
   items: Array<{ productId: string; price: number; quantity: number }>,
   discountPercent: number,
 ): number {
   if (!(discountPercent > 0)) return 0;
   const eligible = items
-    .filter(i => !i.productId.startsWith('membership-') && parseEventProductId(i.productId) === null)
+    .filter(i => !i.productId.startsWith('membership-') && parseEventProductId(i.productId) === null && parseReservationProductId(i.productId) === null)
     .reduce((s, i) => s + i.price * i.quantity, 0);
   return eligible * discountPercent / 100;
 }

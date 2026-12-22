@@ -419,6 +419,7 @@
 }
 .res-success-row svg { color: var(--makay-peachy-rose); flex-shrink: 0; }
 .res-success-hint { font-family: var(--font-montserrat); font-size: 0.8rem; color: var(--makay-mauve); max-width: 340px; }
+.res-hint { font-family: var(--font-montserrat); font-size: 0.78rem; line-height: 1.5; color: var(--makay-mauve); margin-top: 0.9rem; }
 
 /* ─── Experience cards (step 1) ─────────────────── */
 .res-exp-grid {

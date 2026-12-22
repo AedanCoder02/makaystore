@@ -53,6 +53,15 @@ const MANUAL_METHOD_LABELS: Record<string, string> = {
   binance_pay_id: 'Binance Pay ID (manual)',
 };
 
+/** Reservation hold and refund policy (Aedan, 2026-12-17). Quoted by the agent; it cannot promise exceptions. */
+const RESERVATION_POLICY_ES = [
+  'La reserva se paga al 100% por adelantado en la web, con los mismos metodos de pago del Checkout; con pago manual se adjunta la captura del comprobante y el equipo la verifica. La reserva queda confirmada cuando el pago se verifica.',
+  'La reserva se respeta hasta las 2:00 pm (hora de Venezuela) del dia de la visita.',
+  'Si el cliente no avisa que llegara despues de esa hora, la reserva se pasa a otra fecha.',
+  'Para llegar despues de las 2:00 pm, el cliente debe avisar al equipo de Makay antes de esa hora.',
+  'Los reembolsos solo se hacen en situaciones especificas y quedan a criterio de Makay, que se reserva el derecho de reembolsar. No prometas reembolsos: indica que el equipo evaluara cada caso.',
+];
+
 function clip(text: unknown, max: number): string {
   const s = String(text ?? '').replace(/\s+/g, ' ').trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
@@ -175,6 +184,7 @@ export async function buildChatbotCatalog() {
       includes: x.benefitsEs,
     })),
     extra_per_guest_addon: { price_usd: EXTRA_ADDON.pricePerPax, includes: EXTRA_ADDON.descEs },
+    policy: RESERVATION_POLICY_ES,
   };
 
   return {
@@ -190,7 +200,7 @@ export async function buildChatbotCatalog() {
       `Productos: abrir el producto, elegir opción, "Agregar al carrito", luego ${siteUrl}/cart y Checkout.`,
       `Membresías: abrir la membresía, elegir plan (trimestral, semestral o anual) y pagar en Checkout. El descuento de miembro aplica en compras posteriores, una vez confirmado el pago de la membresía.`,
       `Eventos: abrir el evento y comprar las entradas; se pagan en Checkout.`,
-      `Reservas de playa (tipis, sombras, Oro, Plata, Lobby): reservar en ${siteUrl}/reservations eligiendo fecha y número de personas.`,
+      `Reservas de playa (tipis, sombras, Oro, Plata, Lobby): reservar en ${siteUrl}/reservations eligiendo fecha y número de personas; se paga el 100% en la misma pagina para asegurarla.`,
       'Pagos manuales (Pago Móvil, transferencia, Zelle, Binance Pay ID): el Checkout muestra los datos de pago; el cliente paga y sube el comprobante, y el equipo lo verifica.',
     ],
     payment_methods: enabledMethods(payments).map(m => MANUAL_METHOD_LABELS[m] ?? m),
