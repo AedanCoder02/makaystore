@@ -160,27 +160,43 @@ export default function ClientProfile() {
   };
 
   const shareCard = async () => {
-    if (navigator.share) {
-      await navigator.share({
-        title: `${user?.firstName}'s Makay Card`,
-        text: 'Check out my Makay Beach Club membership card',
-        url: profileUrl,
-      });
-    } else {
-      await navigator.clipboard.writeText(profileUrl);
-      alert('Link copied to clipboard!');
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${user?.firstName}'s Makay Card`,
+          text: 'Check out my Makay Beach Club membership card',
+          url: profileUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(profileUrl);
+        alert('Link copied to clipboard!');
+      }
+    } catch (e) {
+      if ((e as Error)?.name !== 'AbortError') prompt('Copy your card link:', profileUrl);
     }
   };
 
   const downloadCard = () => {
     if (!cardRef.current) return;
-    import('html2canvas').then(({ default: html2canvas }) => {
-      html2canvas(cardRef.current!, { backgroundColor: null, scale: 2 }).then(canvas => {
+    import('html2canvas').then(({ default: html2canvas }) =>
+      html2canvas(cardRef.current!, {
+        backgroundColor: null,
+        scale: 2,
+        useCORS: true,
+        // The profile shows the card scaled down and tilted; capture it flat at full size.
+        onclone: doc => {
+          doc.querySelectorAll<HTMLElement>('.pm-card-scale, .pm-tilt-inner').forEach(el => { el.style.transform = 'none'; });
+          doc.querySelectorAll<HTMLElement>('.pm-tilt, .pm-tilt-inner').forEach(el => { el.style.overflow = 'visible'; });
+        },
+      }).then(canvas => {
         const link = document.createElement('a');
-        link.download = `makay-card-${user?.firstName?.toLowerCase()}.png`;
-        link.href = canvas.toDataURL();
+        link.download = `makay-card-${user?.firstName?.toLowerCase() || 'member'}.png`;
+        link.href = canvas.toDataURL('image/png');
         link.click();
-      });
+      }),
+    ).catch(e => {
+      console.error('[profile] card download failed', e);
+      alert('Could not save the card. Please try again.');
     });
   };
 
