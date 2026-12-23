@@ -239,7 +239,8 @@
         "body": "We couldn't verify your payment. Message us to sort it out."
       },
       "refresh": "Refresh status"
-    }
+    },
+    "contactInfo": "Contact information"
   },
   "admin": {
     "dashboard": "Admin Dashboard",

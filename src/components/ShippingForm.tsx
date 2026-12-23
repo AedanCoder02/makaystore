@@ -18,9 +18,11 @@ interface Props {
   onChange: (field: string, value: string) => void;
   onSubmit: () => void;
   loading?: boolean;
+  /** Only name and email: for carts with nothing to ship. */
+  contactOnly?: boolean;
 }
 
-export default function ShippingForm({ formData, onChange, onSubmit, loading = false }: Props) {
+export default function ShippingForm({ formData, onChange, onSubmit, loading = false, contactOnly = false }: Props) {
   const t = useTranslations('checkout');
   const tCommon = useTranslations('common');
   const { text } = useSiteContent();
@@ -48,7 +50,7 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
 
   return (
     <form onSubmit={handleSubmit} className="shipping-form">
-      <h2>{text('page:checkout:content:shippingTitle', t('shippingInfo'))}</h2>
+      <h2>{contactOnly ? t('contactInfo') : text('page:checkout:content:shippingTitle', t('shippingInfo'))}</h2>
 
       <div className="form-group">
         <label htmlFor="name">{t('fullName')}</label>
@@ -58,6 +60,7 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
           value={formData.name}
           onChange={(e) => onChange('name', e.target.value)}
           placeholder="Nombre completo"
+          required={contactOnly}
         />
       </div>
 
@@ -69,9 +72,11 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
           value={formData.email}
           onChange={(e) => onChange('email', e.target.value)}
           placeholder="correo@ejemplo.com"
+          required={contactOnly}
         />
       </div>
 
+      {!contactOnly && (<>
       <div className="form-group">
         <label htmlFor="address">{t('address')}</label>
         <input
@@ -123,6 +128,8 @@ export default function ShippingForm({ formData, onChange, onSubmit, loading = f
           <option value="OTHER">Other</option>
         </select>
       </div>
+
+      </>)}
 
       <button type="submit" className="btn-primary" disabled={loading}>
         {loading ? tCommon('processing') : text('page:checkout:content:continueBtn', t('continueToPayment'))}

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useCart } from '@/hooks/useCart';
 import ShippingForm from '@/components/ShippingForm';
 import ShippingMethodSelector, { getShippingCost } from '@/components/ShippingMethodSelector';
+import { needsShipping } from '@/lib/pricing';
 import PaymentStep, { type PaymentEntry } from '@/components/PaymentStep';
 import OrderSummaryCheckout from '@/components/OrderSummaryCheckout';
 import StripeProvider from '@/components/StripeProvider';
@@ -41,7 +42,9 @@ export default function CheckoutPage() {
       .catch(() => {});
   }, []);
 
-  const shippingCost = getShippingCost(shippingMethod);
+  // Memberships, tickets and reservations aren't shipped: no address, method or fee.
+  const shipping = needsShipping(items);
+  const shippingCost = shipping ? getShippingCost(shippingMethod) : 0;
   const discountBase = items
     .filter(i => !String(i.productId).startsWith('membership-') && !/^event-\d+$/.test(String(i.productId)))
     .reduce((s, i) => s + i.price * i.quantity, 0);
@@ -73,7 +76,7 @@ export default function CheckoutPage() {
       shipping_cost: shippingCost,
       total: finalTotal,
       shipping_address: formData,
-      shipping_method: shippingMethod,
+      shipping_method: shipping ? shippingMethod : 'none',
       customer_email: formData.email,
       payment_methods: entries.map(e => ({ method: e.method, amount: e.amount, reference: e.reference })),
     }));
@@ -101,11 +104,14 @@ export default function CheckoutPage() {
                 onChange={handleFormChange}
                 onSubmit={() => setStep('payment')}
                 loading={false}
+                contactOnly={!shipping}
               />
-              <ShippingMethodSelector
-                selected={shippingMethod}
-                onChange={setShippingMethod}
-              />
+              {shipping && (
+                <ShippingMethodSelector
+                  selected={shippingMethod}
+                  onChange={setShippingMethod}
+                />
+              )}
             </>
           )}
 
@@ -127,6 +133,7 @@ export default function CheckoutPage() {
             items={items}
             totalPrice={totalPrice}
             shippingCost={shippingCost}
+            showShipping={shipping}
             discount={discount}
             discountPercent={discountPercent}
           />
