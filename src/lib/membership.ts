@@ -34,12 +34,44 @@ export function effectiveTier(tier: string | null | undefined, expiresAt: Date |
 
 let schemaReady: Promise<void> | null = null;
 /** The membership period columns were added by hand in production; make sure they exist everywhere. */
+/**
+ * One-time cleanup: memberships used to be handed out by lifetime store spend
+ * (100/300/700/1500 -> bronze/silver/gold/vip) with no expiry, so they showed as
+ * active without being bought. Resets those rows to 'free'. A row is treated as
+ * spend-assigned only when it has no expiry and its tier equals the tier its
+ * settled spend would have produced. Recorded in app_migrations so it runs once.
+ */
+async function clearSpendTiers(): Promise<void> {
+  await sql`CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, ran_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  const done = await sql`SELECT 1 FROM app_migrations WHERE id = 'clear-spend-membership-tiers'`;
+  if (done.length) return;
+  await sql`
+    UPDATE user_profiles up SET membership_tier = 'free', updated_at = NOW()
+    FROM (
+      SELECT customer_id, COALESCE(SUM(total), 0)::numeric AS spend
+      FROM orders
+      WHERE payment_status IS NULL OR payment_status IN ('paid', 'verified')
+      GROUP BY customer_id
+    ) s
+    WHERE s.customer_id = up.clerk_id
+      AND up.membership_expires_at IS NULL
+      AND up.membership_tier = CASE
+        WHEN s.spend >= 1500 THEN 'vip'
+        WHEN s.spend >= 700 THEN 'gold'
+        WHEN s.spend >= 300 THEN 'silver'
+        WHEN s.spend >= 100 THEN 'bronze'
+      END
+  `;
+  await sql`INSERT INTO app_migrations (id) VALUES ('clear-spend-membership-tiers') ON CONFLICT (id) DO NOTHING`;
+}
+
 export function ensureMembershipSchema(): Promise<void> {
   if (!schemaReady) {
     schemaReady = (async () => {
       await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_started_at TIMESTAMPTZ`;
       await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_expires_at TIMESTAMPTZ`;
       await sql`ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS membership_duration TEXT`;
+      await clearSpendTiers().catch(e => console.error('[membership] spend tier cleanup failed', e));
     })().catch(e => { schemaReady = null; throw e; });
   }
   return schemaReady;
