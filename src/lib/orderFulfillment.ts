@@ -3,48 +3,12 @@ import { sendMembershipWelcomeEmail, sendMembershipContractEmail } from '@/lib/e
 import { ensurePaymentSchema, type PaymentStatus } from '@/lib/payments';
 import { ensureEventsSchema, parseEventProductId } from '@/lib/events';
 import { ensureReservationSchema, parseReservationProductId } from '@/lib/reservationPayments';
-import { activateMembership, ensureMembershipSchema, membershipFromItems } from '@/lib/membership';
-
-const TIER_THRESHOLDS = [
-  { tier: 'vip',    min: 1500 },
-  { tier: 'gold',   min: 700  },
-  { tier: 'silver', min: 300  },
-  { tier: 'bronze', min: 100  },
-  { tier: 'free',   min: 0    },
-];
-
-async function updateMembershipTier(userId: string) {
-  try {
-    // A purchased membership (it has an expiry date) is never changed by lifetime spend.
-    await ensureMembershipSchema();
-    const purchased = await sql`
-      SELECT 1 FROM user_profiles WHERE clerk_id = ${userId} AND membership_expires_at IS NOT NULL
-    `;
-    if (purchased.length) return;
-
-    // Only settled orders count. Legacy rows (payment_status NULL) predate payment tracking and keep counting.
-    const result = await sql`
-      SELECT COALESCE(SUM(total), 0)::numeric AS lifetime_spend
-      FROM orders
-      WHERE customer_id = ${userId}
-        AND (payment_status IS NULL OR payment_status IN ('paid', 'verified'))
-    `;
-    const spend = parseFloat(result[0]?.lifetime_spend ?? '0');
-    const tier = TIER_THRESHOLDS.find(t => spend >= t.min)?.tier ?? 'free';
-
-    await sql`
-      INSERT INTO user_profiles (clerk_id, membership_tier)
-      VALUES (${userId}, ${tier})
-      ON CONFLICT (clerk_id) DO UPDATE SET membership_tier = ${tier}, updated_at = NOW()
-    `;
-  } catch {
-    // non-fatal — profile update failure shouldn't block order fulfillment
-  }
-}
+import { activateMembership, membershipFromItems } from '@/lib/membership';
 
 /**
  * Runs the post-payment side effects that used to run at order creation:
- * membership tier, wallet points, membership product upgrade and emails.
+ * wallet points, membership product activation and emails. Memberships come only
+ * from buying a membership product, never from store spend.
  * Idempotent: `fulfilled_at` is claimed atomically, so webhooks + redirects can both call it.
  */
 export async function fulfillOrder(orderId: string): Promise<void> {
@@ -92,8 +56,6 @@ export async function fulfillOrder(orderId: string): Promise<void> {
 
   if (!userId) return;
   const locale = (order.locale as string | null) ?? 'es';
-
-  await updateMembershipTier(userId);
 
   // Credit wallet points based on admin-configured rate
   try {

@@ -240,7 +240,7 @@ export default function ClientProfile() {
         <MembershipHero
           status={membership}
           tierLabel={tierLabel}
-          cardLayout={cardLayout}
+          cardLayout={{ ...cardLayout, qr: { ...cardLayout.qr, visible: true } }}
           cardColors={cardColors}
           cardRef={cardRef}
           userName={`${user.firstName ?? ''} ${user.lastName ?? ''}`.trim()}
