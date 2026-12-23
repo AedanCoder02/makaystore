@@ -239,7 +239,8 @@
         "body": "No pudimos verificar tu pago. Escríbenos para resolverlo."
       },
       "refresh": "Actualizar estado"
-    }
+    },
+    "contactInfo": "Datos de contacto"
   },
   "admin": {
     "dashboard": "Panel de Administración",

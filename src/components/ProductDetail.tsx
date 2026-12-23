@@ -110,18 +110,22 @@ export default function ProductDetail({ product }: Props) {
             <span className="price-value">${displayPrice.toFixed(2)}</span>
           </div>
 
-          <VariantSelector
-            variants={product.variants}
-            selectedVariant={selectedVariant}
-            onChange={setSelectedVariant}
-            stock={stock}
-          />
+          {!isMembership && (
+            <>
+              <VariantSelector
+                variants={product.variants}
+                selectedVariant={selectedVariant}
+                onChange={setSelectedVariant}
+                stock={stock}
+              />
 
-          <QuantitySelector
-            maxQuantity={Math.max(1, stock)}
-            selectedQuantity={selectedQuantity}
-            onChange={setSelectedQuantity}
-          />
+              <QuantitySelector
+                maxQuantity={Math.max(1, stock)}
+                selectedQuantity={selectedQuantity}
+                onChange={setSelectedQuantity}
+              />
+            </>
+          )}
 
           {plan && planDurations.length > 1 && (
             <div className="membership-duration-selector">

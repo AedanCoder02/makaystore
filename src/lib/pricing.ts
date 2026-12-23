@@ -30,6 +30,16 @@ export function membershipPrice(productId: string, duration: string): number | n
   return price === undefined ? null : price;
 }
 
+/** Memberships, event tickets and beach reservations are not shipped. */
+export function isShippable(productId: unknown): boolean {
+  return !/^(membership-.+|event-\d+|reservation-\d+)$/.test(String(productId ?? ''));
+}
+
+/** A cart needs a shipping address and shipping fee only if it holds something to ship. */
+export function needsShipping(items: Array<{ productId?: unknown }>): boolean {
+  return items.some(i => isShippable(i.productId));
+}
+
 export function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }

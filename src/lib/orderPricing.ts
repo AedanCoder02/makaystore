@@ -1,6 +1,6 @@
 import sql from '@/lib/db';
 import { STORE_LOCATION } from '@/lib/location';
-import { getShippingCost, membershipPrice, roundMoney } from '@/lib/pricing';
+import { getShippingCost, membershipPrice, needsShipping, roundMoney } from '@/lib/pricing';
 import { ensureMembershipProducts } from '@/lib/membership';
 import { PLAN_BY_PRODUCT } from '@/lib/membershipPlans';
 import { ensureEventsSchema, parseEventProductId, UPCOMING_GRACE } from '@/lib/events';
@@ -152,7 +152,7 @@ export async function priceCart(items: IncomingItem[], shippingMethod: string, d
   });
 
   const subtotal = roundMoney(priced.reduce((s, i) => s + i.price * i.quantity, 0));
-  const shippingCost = reservationIds.length ? 0 : getShippingCost(shippingMethod);
+  const shippingCost = reservationIds.length || !needsShipping(priced) ? 0 : getShippingCost(shippingMethod);
   const discount = roundMoney(memberDiscount(priced, discountPercent));
   return {
     items: priced, subtotal, discount, discountPercent: discount > 0 ? discountPercent : 0,
