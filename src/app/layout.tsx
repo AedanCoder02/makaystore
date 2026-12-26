@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -37,16 +37,18 @@ import "@/styles/location-switcher.css";
 import "@/styles/theme-editor.css";
 import "@/styles/chatbot.css";
 
-const playfairDisplay = Playfair_Display({
+// Self-hosted (latin subset, variable weight) so the build doesn't depend on
+// fetching from Google Fonts, which broke next/font/google builds on CI.
+const playfairDisplay = localFont({
+  src: "./fonts/playfair-display-latin.woff2",
   variable: "--font-playfair-display",
-  subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: "400 900",
 });
 
-const montserrat = Montserrat({
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin.woff2",
   variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
