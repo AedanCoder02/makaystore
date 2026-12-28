@@ -51,6 +51,18 @@ describe('restaurantApi', () => {
     expect(call[1].headers).toMatchObject({ user: 'web_guacuco', token: 'T1' });
   });
 
+  it('adds Cloudflare Access headers only when both variables are set', async () => {
+    process.env.RESTAURANT_API_CF_ID = 'id1';
+    process.env.RESTAURANT_API_CF_SECRET = 'sec1';
+    fetchMock.mockResolvedValueOnce(ok(loginBody('T1'))).mockResolvedValue(ok({ reserva_id: 'R1' }));
+    const { createReservation } = await import('@/lib/restaurantApi');
+    await createReservation({ reserva_externa_id: 'WEB-GUA-R-1' });
+    for (const c of fetchMock.mock.calls) {
+      expect(c[1].headers).toMatchObject({ 'CF-Access-Client-Id': 'id1', 'CF-Access-Client-Secret': 'sec1' });
+    }
+    expect(fetchMock.mock.calls[1][1].headers).toMatchObject({ user: 'web_guacuco', token: 'T1' });
+  });
+
   it('logs in again once on 400 INVALID_SESSION and repeats the request', async () => {
     fetchMock
       .mockResolvedValueOnce(ok(loginBody('T1')))

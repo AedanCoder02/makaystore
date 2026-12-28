@@ -10,6 +10,8 @@ import { isRetryable, isSessionExpired, parseApiError } from '@/lib/restaurantAp
  *  - RESTAURANT_API_USERNAME / RESTAURANT_API_PASSWORD / RESTAURANT_API_STATION_ID
  *  - RESTAURANT_API_ZONES       JSON { "<experience key>": "<zona_id>" }
  *  - RESTAURANT_API_PAYMENT_METHODS  JSON { "<our method>": "<paymentmethod_id>" }
+ *  - RESTAURANT_API_CF_ID / RESTAURANT_API_CF_SECRET  optional Cloudflare Access service token, sent on every
+ *    request when the API sits behind a Cloudflare Tunnel protected by Access.
  *  - RESTAURANT_API_END_TIME    optional "HH:mm", end of the beach stay (default 18:00)
  *  - RESTAURANT_API_RATE_MAX_AGE_MIN  optional, re-login to refresh rates (default 30)
  */
@@ -60,9 +62,14 @@ let sessionPromise: Promise<RestaurantSession> | null = null;
 
 async function rawFetch(path: string, init: RequestInit): Promise<unknown> {
   const { baseUrl } = restaurantApiConfig();
+  const cfId = process.env.RESTAURANT_API_CF_ID;
+  const cfSecret = process.env.RESTAURANT_API_CF_SECRET;
+  const headers = cfId && cfSecret
+    ? { ...(init.headers as Record<string, string>), 'CF-Access-Client-Id': cfId, 'CF-Access-Client-Secret': cfSecret }
+    : init.headers;
   let res: Response;
   try {
-    res = await fetch(`${baseUrl}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' });
+    res = await fetch(`${baseUrl}${path}`, { ...init, headers, signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' });
   } catch (e) {
     throw new RestaurantApiError(0, 'NETWORK', e instanceof Error ? e.message : 'Sin conexión con el restaurante');
   }
