@@ -1,23 +1,7 @@
-import nodemailer from 'nodemailer';
 import fs from 'fs';
 import path from 'path';
 import { htmlToPdf } from './pdf';
-
-function getTransport() {
-  return nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false,
-    auth: {
-      user: process.env.GMAIL_USER,
-      pass: process.env.GMAIL_APP_PASSWORD,
-    },
-  });
-}
-
-function fromAddress() {
-  return `Makay Beach Club <${process.env.GMAIL_USER}>`;
-}
+import { sendMail, mailConfigured } from './mailer';
 
 interface MembershipEmailData {
   to: string;
@@ -40,7 +24,7 @@ const DURATION_LABEL: Record<string, string> = {
 };
 
 export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
-  if (!process.env.GMAIL_USER) return;
+  if (!mailConfigured()) return;
 
   const tierLabel = TIER_LABEL[data.tier] ?? data.tier;
   const durationLabel = DURATION_LABEL[data.duration] ?? data.duration;
@@ -59,8 +43,7 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
     </tr>
   `).join('');
 
-  await getTransport().sendMail({
-    from: fromAddress(),
+  await sendMail({
     to: data.to,
     subject: `Bienvenido a Makay — Ya eres parte de nuestro Close Friends`,
     html: `
@@ -379,7 +362,7 @@ function renderTemplate(template: string, vars: Record<string, string>): string 
 }
 
 export async function sendMembershipContractEmail(data: MembershipEmailData) {
-  if (!process.env.GMAIL_USER) return;
+  if (!mailConfigured()) return;
 
   const locale = data.locale ?? 'es';
   const isEs = locale !== 'en';
@@ -507,8 +490,7 @@ export async function sendMembershipContractEmail(data: MembershipEmailData) {
     </body></html>
   `;
 
-  await getTransport().sendMail({
-    from: fromAddress(),
+  await sendMail({
     to: data.to,
     subject,
     html: bodyHtml,

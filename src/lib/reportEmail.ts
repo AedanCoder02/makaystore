@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer';
+import { sendMail } from '@/lib/mailer';
 import sql from '@/lib/db';
 import { clerkClient } from '@clerk/nextjs/server';
 import { getReportSettings } from '@/lib/reportSettings';
@@ -560,15 +560,6 @@ function buildHtml(d: ReportData): string {
 </body></html>`;
 }
 
-function getTransport() {
-  return nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port: 587,
-    secure: false,
-    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
-  });
-}
-
 const SUBJECT: Record<ReportPeriod, string> = {
   daily:   'Informe Diario — Makay Beach Club',
   weekly:  'Informe Semanal — Makay Beach Club',
@@ -581,8 +572,8 @@ export async function sendReport(period: ReportPeriod): Promise<{ ok: boolean; p
   const html  = buildHtml(data);
   const to    = process.env.REPORT_EMAIL ?? process.env.GMAIL_USER ?? '';
 
-  await getTransport().sendMail({
-    from: `Makay Reportes <${process.env.GMAIL_USER}>`,
+  await sendMail({
+    fromName: 'Makay Reportes',
     to,
     subject: `${SUBJECT[period]} · ${range.label}`,
     html,
