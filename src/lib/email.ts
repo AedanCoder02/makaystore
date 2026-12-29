@@ -112,12 +112,12 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
               <p style="font-family:Arial,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#9c8070;margin:0 0 12px;">Lo que incluye tu Membresía ${tierLabel}</p>
               <table style="width:100%;border-collapse:collapse;">${detailRowsHtml}</table>
               <div style="padding:8px 0;border-bottom:1px solid #ede5da;">
-                <p style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;margin:0 0 2px;">Asesoría personalizada con tu Vacation Planner</p>
-                <p style="font-family:Arial,sans-serif;font-size:12px;color:#9c8070;margin:0;line-height:1.5;">Un asesor asignado te ayudará a planificar tu temporada, coordinar tus fechas especiales y maximizar todos tus beneficios.</p>
+                <p style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;margin:0 0 2px;">Días cedibles y personas autorizadas</p>
+                <p style="font-family:Arial,sans-serif;font-size:12px;color:#9c8070;margin:0;line-height:1.5;">Tus autorizados pueden venir sin ti: hasta 4 personas usando un día cedible. En visita personal, puedes venir con hasta 3 invitados.</p>
               </div>
               <div style="padding:8px 0;">
-                <p style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;margin:0 0 2px;">Membresía Transferible</p>
-                <p style="font-family:Arial,sans-serif;font-size:12px;color:#9c8070;margin:0;line-height:1.5;">Tu contrato te permite registrar hasta 3 personas autorizadas para que familiares o amigos puedan hacer uso de tus beneficios.</p>
+                <p style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;margin:0 0 2px;">Cómo funcionan los días</p>
+                <p style="font-family:Arial,sans-serif;font-size:12px;color:#9c8070;margin:0;line-height:1.5;">Un día equivale a una reserva para hasta 4 personas. Primera fila, tipis, consumo y eventos especiales se contratan aparte.</p>
               </div>
             </div>
 
@@ -179,23 +179,39 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
 
 const TIER_BENEFITS_ES: Record<string, string[]> = {
   escape: [
-    '36 días de playa al año, hasta 12 cedibles a invitados.',
+    'Vigencia de 12 meses, pago único de US$300.',
+    '36 días de playa al año.',
+    'Hasta 12 días cedibles a tus invitados, dentro del total.',
     'Toldo estándar para 4, toallas, baños y duchas.',
     '20% en alimentos y bebidas elegibles.',
-    'Credencial digital, reservas web, aliados activos y agenda del club.',
+    'Credencial digital y autorizaciones de invitados.',
+    'Reservas web.',
+    'Aliados activos y agenda del club.',
+    'Bienvenida de miembro.',
   ],
   lifestyle: [
-    '72 días de playa al año, hasta 24 cedibles a invitados.',
+    'Vigencia de 12 meses, US$480 al año.',
+    '72 días de playa al año.',
+    'Hasta 24 días cedibles a tus invitados, dentro del total.',
     'Toldo estándar para 4, toallas, baños y duchas.',
     '20% en alimentos y bebidas elegibles.',
-    'Preventas, preferencias guardadas y 1 upgrade de ubicación al año.',
+    'Credencial digital, autorizaciones de invitados y reservas web.',
+    'Aliados activos, agenda del club y bienvenida de miembro.',
+    'Preventas y preferencias guardadas.',
+    '1 upgrade de ubicación al año.',
   ],
   signature: [
-    'Uso personal frecuente con reserva y 36 días cedibles a invitados, aparte.',
+    'Vigencia de 12 meses: US$60 al mes con compromiso de 12 meses, o US$600 en pago anual.',
+    'Uso personal frecuente con reserva.',
+    '36 días cedibles a tus invitados, aparte de tu uso personal. En pago mensual se liberan 3 días por cuota pagada.',
     'Toldo estándar para 4, toallas, baños y duchas.',
     '20% en alimentos y bebidas elegibles.',
-    'Atención personalizada, reservas y preventas anticipadas, 2 upgrades al año.',
-    '25% en estadías y vehículos MAKAY.',
+    'Atención personalizada.',
+    'Reservas y preventas anticipadas.',
+    '2 upgrades de ubicación al año.',
+    '25% en estadías MAKAY y 25% en vehículos MAKAY.',
+    'Acceso al gimnasio cuando abra.',
+    'Credencial digital, autorizaciones de invitados, aliados activos y agenda del club.',
   ],
   bronze: [
     '10% de descuento en todos los productos y servicios.',
@@ -229,23 +245,39 @@ const TIER_BENEFITS_ES: Record<string, string[]> = {
 
 const TIER_BENEFITS_EN: Record<string, string[]> = {
   escape: [
-    '36 beach days a year, up to 12 transferable to guests.',
+    'Valid for 12 months, single payment of US$300.',
+    '36 beach days a year.',
+    'Up to 12 days transferable to your guests, within the total.',
     'Standard awning for 4, towels, restrooms and showers.',
     '20% off eligible food and drinks.',
-    'Digital credential, web reservations, active partners and club agenda.',
+    'Digital credential and guest authorizations.',
+    'Web reservations.',
+    'Active partners and club agenda.',
+    'Member welcome.',
   ],
   lifestyle: [
-    '72 beach days a year, up to 24 transferable to guests.',
+    'Valid for 12 months, US$480 per year.',
+    '72 beach days a year.',
+    'Up to 24 days transferable to your guests, within the total.',
     'Standard awning for 4, towels, restrooms and showers.',
     '20% off eligible food and drinks.',
-    'Presales, saved preferences and 1 location upgrade per year.',
+    'Digital credential, guest authorizations and web reservations.',
+    'Active partners, club agenda and member welcome.',
+    'Presales and saved preferences.',
+    '1 location upgrade per year.',
   ],
   signature: [
-    'Frequent personal use with a reservation, plus 36 separate guest days.',
+    'Valid for 12 months: US$60 per month with a 12-month commitment, or US$600 paid yearly.',
+    'Frequent personal use with a reservation.',
+    '36 transferable guest days, separate from your personal use. On monthly payment, 3 days unlock per fee paid.',
     'Standard awning for 4, towels, restrooms and showers.',
     '20% off eligible food and drinks.',
-    'Personal attention, early reservations and presales, 2 upgrades per year.',
-    '25% off MAKAY stays and vehicles.',
+    'Personal attention.',
+    'Early reservations and presales.',
+    '2 location upgrades per year.',
+    '25% off MAKAY stays and 25% off MAKAY vehicles.',
+    'Gym access once it opens.',
+    'Digital credential, guest authorizations, active partners and club agenda.',
   ],
   bronze: [
     '10% discount on all products and services.',
@@ -389,10 +421,13 @@ export async function sendMembershipContractEmail(data: MembershipEmailData) {
     // PDF generation non-fatal — still send the email without attachment
   }
 
+  // New plan names already start with MAKAY.
+  const brandedTier = tierLabel.startsWith('MAKAY') ? tierLabel : `Makay ${tierLabel}`;
+
   // Short legal notice body
   const subject = isEs
-    ? `Contrato y Comprobante — Membresía Makay ${tierLabel} #${data.orderId}`
-    : `Membership Agreement & Receipt — Makay ${tierLabel} #${data.orderId}`;
+    ? `Contrato y Comprobante — Membresía ${brandedTier} #${data.orderId}`
+    : `Membership Agreement & Receipt — ${brandedTier} #${data.orderId}`;
 
   const bodyHtml = isEs ? `
     <!DOCTYPE html>
