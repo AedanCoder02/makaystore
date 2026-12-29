@@ -77,9 +77,6 @@ export default function AdminMembershipsPage() {
   const [creditSaving, setCreditSaving] = useState(false);
 
   const [toast, setToast] = useState('');
-  const [testEmails, setTestEmails] = useState('');
-  const [testTier, setTestTier] = useState('lifestyle');
-  const [sendingTest, setSendingTest] = useState(false);
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(''), 2500); };
 
   useEffect(() => {
@@ -244,18 +241,6 @@ export default function AdminMembershipsPage() {
       showToast(`$${amount.toFixed(2)} credit line issued.`);
     }
     setCreditSaving(false);
-  };
-
-  const sendTestEmails = async () => {
-    setSendingTest(true);
-    const res = await fetch('/api/admin/membership-test-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ emails: testEmails.split(/[\s,;]+/).filter(Boolean), tier: testTier }),
-    });
-    const json = await res.json().catch(() => ({}));
-    showToast(res.ok ? `Correos de prueba enviados a ${json.sent.join(', ')}` : `Error: ${json.error ?? res.status}`);
-    setSendingTest(false);
   };
 
   const totalMembers = stats?.distribution.reduce((s, d) => s + Number(d.count), 0) ?? 0;
@@ -596,30 +581,6 @@ export default function AdminMembershipsPage() {
                     style={fieldInput} />
                   <p style={fieldHint}>{tb('preFilledWhenIssuingCredit')}</p>
                 </div>
-              </div>
-            </div>
-
-            <div style={sectionCard}>
-              <h3 style={{ ...heading, marginBottom: '0.2rem' }}>Correos de membresía de prueba</h3>
-              <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.78rem', color: 'var(--makay-mauve)', margin: '0 0 1rem' }}>
-                Envía el correo de bienvenida y el contrato (con PDF) usando datos de ejemplo.
-              </p>
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '0.75rem', alignItems: 'end' }}>
-                <div>
-                  <label style={fieldLabel}>Correos (separados por coma)</label>
-                  <input value={testEmails} onChange={e => setTestEmails(e.target.value)} style={fieldInput} />
-                </div>
-                <div>
-                  <label style={fieldLabel}>Plan</label>
-                  <select value={testTier} onChange={e => setTestTier(e.target.value)} style={fieldInput}>
-                    <option value="escape">MAKAY Escape</option>
-                    <option value="lifestyle">MAKAY Lifestyle</option>
-                    <option value="signature">MAKAY Signature</option>
-                  </select>
-                </div>
-                <button onClick={sendTestEmails} disabled={sendingTest || !testEmails.trim()} style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.78rem', fontWeight: 700, padding: '0.55rem 1.25rem', borderRadius: 8, border: 'none', cursor: 'pointer', background: 'var(--makay-dark-navy)', color: '#fff' }}>
-                  {sendingTest ? 'Enviando…' : 'Enviar prueba'}
-                </button>
               </div>
             </div>
 
