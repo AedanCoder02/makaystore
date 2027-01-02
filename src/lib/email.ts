@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { htmlToPdf } from './pdf';
 import { sendMail, mailConfigured } from './mailer';
+import { freeMonths } from './membershipPlans';
 
 interface MembershipEmailData {
   to: string;
@@ -27,7 +28,8 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
   if (!mailConfigured()) return;
 
   const tierLabel = TIER_LABEL[data.tier] ?? data.tier;
-  const durationLabel = DURATION_LABEL[data.duration] ?? data.duration;
+  const free = freeMonths(data.tier, data.duration);
+  const durationLabel = (DURATION_LABEL[data.duration] ?? data.duration) + (free ? ` + ${free} meses gratis` : '');
 
   const detailRows: [string, string][] = [
     ['Plan', tierLabel],
@@ -149,7 +151,7 @@ export async function sendMembershipWelcomeEmail(data: MembershipEmailData) {
           <!-- Footer -->
           <div style="padding:24px 32px;border-top:1px solid #f0e8de;text-align:center;">
             <p style="font-family:Arial,sans-serif;font-size:11px;color:#b0a090;margin:0;">
-              Makay Beach Club · Membresía ${tierLabel} activada · Vigencia: ${DURATION_LABEL[data.duration] ?? data.duration}
+              Makay Beach Club · Membresía ${tierLabel} activada · Vigencia: ${durationLabel}
             </p>
           </div>
         </div>
@@ -185,6 +187,7 @@ const TIER_BENEFITS_ES: Record<string, string[]> = {
   ],
   signature: [
     'Vigencia de 12 meses: US$60 al mes con compromiso de 12 meses, o US$600 en pago anual.',
+    '3 meses gratis en pago anual: tu membresía dura 15 meses, sin cambio de precio.',
     'Uso personal frecuente con reserva.',
     '36 días cedibles a tus invitados, aparte de tu uso personal. En pago mensual se liberan 3 días por cuota pagada.',
     'Toldo estándar para 4, toallas, baños y duchas.',
@@ -251,6 +254,7 @@ const TIER_BENEFITS_EN: Record<string, string[]> = {
   ],
   signature: [
     'Valid for 12 months: US$60 per month with a 12-month commitment, or US$600 paid yearly.',
+    '3 free months on yearly payment: your membership lasts 15 months, same price.',
     'Frequent personal use with a reservation.',
     '36 transferable guest days, separate from your personal use. On monthly payment, 3 days unlock per fee paid.',
     'Standard awning for 4, towels, restrooms and showers.',
@@ -368,9 +372,10 @@ export async function sendMembershipContractEmail(data: MembershipEmailData) {
   const isEs = locale !== 'en';
 
   const tierLabel = TIER_LABEL[data.tier] ?? data.tier;
+  const free = freeMonths(data.tier, data.duration);
   const durationLabel = isEs
-    ? (DURATION_LABEL[data.duration] ?? data.duration)
-    : (DURATION_LABEL_EN[data.duration] ?? data.duration);
+    ? (DURATION_LABEL[data.duration] ?? data.duration) + (free ? ` + ${free} meses gratis` : '')
+    : (DURATION_LABEL_EN[data.duration] ?? data.duration) + (free ? ` + ${free} free months` : '');
 
   const dateLocale = isEs ? 'es' : 'en';
   const issuedDate = new Date().toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' });
