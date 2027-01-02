@@ -6,11 +6,12 @@ import { useUser } from '@clerk/nextjs';
 import { useTranslations } from 'next-intl';
 import {
   Calendar, MapPin, Users, Ticket,
-  Star, Award, Lock, Copy, Check,
-  Percent, Umbrella, Trophy, ChevronRight,
+  Lock, Copy, Check, ChevronRight,
 } from 'lucide-react';
 import { animate, stagger } from 'animejs';
 import MembershipLeadForm from '@/components/membership/MembershipLeadForm';
+import { MEMBERSHIP_PLANS, PLAN_BENEFIT_IDS, planHasBenefit, type PlanKey } from '@/lib/membershipPlans';
+import { usePlanCopy } from '@/components/membership/usePlanCopy';
 import EventPoster from '@/components/events/EventPoster';
 import '@/styles/membership.css';
 
@@ -27,12 +28,16 @@ interface Ally {
   discount_percent: number; discount_code: string | null;
   min_tier: string; has_access: boolean;
 }
-type BenefitTier = 'bronze' | 'silver' | 'gold';
+type BenefitTier = PlanKey;
 
 const TIER_COLOR: Record<string, string> = {
+  escape: '#6FA3A0', lifestyle: '#C9A27E', signature: '#B98D5E',
   bronze: '#CD7F32', silver: '#A8A9AD', gold: '#D4AF37', vip: '#D4A574',
 };
 const TIER_GLOW: Record<string, string> = {
+  escape:    'rgba(111,163,160,0.22)',
+  lifestyle: 'rgba(201,162,126,0.20)',
+  signature: 'rgba(185,141,94,0.30)',
   bronze: 'rgba(205,127,50,0.22)',
   silver: 'rgba(168,169,173,0.14)',
   gold:   'rgba(212,175,55,0.28)',
@@ -42,43 +47,10 @@ const TIER_KEY: Record<string, string> = {
   bronze: 'bronzePlus', silver: 'silverPlus', gold: 'goldPlus', vip: 'vip',
 };
 
-const BENEFIT_TIERS: Array<{
-  key: BenefitTier; label: string; color: string;
-  priceMonthly: string; priceQuarterly: string;
-  benefits: Array<{ icon: typeof Percent; text: string; included?: boolean }>;
-}> = [
-  {
-    key: 'bronze', label: 'Bronce', color: '#CD7F32',
-    priceMonthly: '$50/mes', priceQuarterly: '$150 trimestral',
-    benefits: [
-      { icon: Percent, text: '10% de descuento en todos nuestros productos y servicios' },
-      { icon: Star,    text: 'Priority Access: Reservas prioritarias en fechas especiales y eventos' },
-      { icon: Lock,    text: 'Acceso Exclusivo: Invitación a nuestras catas y eventos cerrados' },
-    ],
-  },
-  {
-    key: 'silver', label: 'Plata', color: '#A8A9AD',
-    priceMonthly: '$100/mes', priceQuarterly: '$300 trimestral',
-    benefits: [
-      { icon: Check,    text: 'Todo lo incluido en Bronce', included: true },
-      { icon: Umbrella, text: 'Toldo GRATIS durante la temporada baja' },
-    ],
-  },
-  {
-    key: 'gold', label: 'Oro', color: '#D4AF37',
-    priceMonthly: '$150/mes', priceQuarterly: '$450 trimestral',
-    benefits: [
-      { icon: Check,  text: 'Todo lo incluido en Plata', included: true },
-      { icon: Trophy, text: 'Acceso Deportivo GRATIS: Canchas de Beach Tennis y Voleibol de playa' },
-      { icon: Award,  text: 'Descuentos Exclusivos en todas nuestras marcas aliadas' },
-    ],
-  },
-];
-
 const MARQUEE_WORDS = [
-  'MAKAY BEACH CLUB', '10% DESCUENTO', 'TOLDO GRATIS', 'RESERVA PRIORITARIA',
-  'ACCESO VIP', 'BEACH TENNIS GRATIS', 'DESCUENTOS ALIADOS', 'EVENTOS EXCLUSIVOS',
-  'CATAS PRIVADAS', 'MEMBRESÍA PREMIUM',
+  'MAKAY ESCAPE', 'MAKAY LIFESTYLE', 'MAKAY SIGNATURE', 'TOLDO PARA CUATRO',
+  '20% EN ALIMENTOS Y BEBIDAS', 'DÍAS PARA TU GENTE', 'ATENCIÓN PERSONAL',
+  '25% HOSPEDAJES Y VEHÍCULOS', 'ALIADOS MAKAY', 'PLAYA GUACUCO',
 ];
 
 /* ── Particle burst ──────────────────────────────── */
@@ -180,6 +152,7 @@ export default function MembershipPage() {
   const { isLoaded } = useUser();
   const t = useTranslations('membership');
   const ta = useTranslations('allies');
+  const { t: tp, benefitValue } = usePlanCopy();
   const [events, setEvents]               = useState<Event[]>([]);
   const [allies, setAllies]               = useState<Ally[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(true);
@@ -621,51 +594,56 @@ export default function MembershipPage() {
         <div className="mem-benefits-glow" />
         <div style={{ maxWidth: 1100, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="mem-section-head mem-head-reveal">
-            <p className="mem-section-eyebrow" style={{ color: '#D4AF37' }}>Membresías</p>
-            <h2 className="mem-section-title">Desbloquea tus Beneficios</h2>
-            <p className="mem-section-sub">Elige el nivel que mejor se adapta a ti y empieza a disfrutar del club.</p>
+            <p className="mem-section-eyebrow" style={{ color: '#D4AF37' }}>{tp('eyebrow')}</p>
+            <h2 className="mem-section-title">{tp('title')}</h2>
+            <p className="mem-section-sub">{tp('lede')}</p>
           </div>
           <div className="mem-tier-grid">
-            {BENEFIT_TIERS.map(tier => (
+            {MEMBERSHIP_PLANS.map(plan => (
               <button
-                key={tier.key}
-                className={`mem-tier-card${tier.key === 'gold' ? ' mem-tier-card--gold' : ''}${tier.key === 'silver' ? ' mem-tier-card--silver' : ''}`}
-                onClick={() => setLeadTier(tier.key)}
+                key={plan.key}
+                className={`mem-tier-card${plan.key === 'signature' ? ' mem-tier-card--gold' : ''}${plan.key === 'lifestyle' ? ' mem-tier-card--silver' : ''}`}
+                onClick={() => setLeadTier(plan.key)}
               >
-                {tier.key === 'gold' && <div className="mem-popular-badge">Más Popular</div>}
+                {plan.key === 'signature' && <div className="mem-popular-badge">{tp('popular')}</div>}
                 <div className="mem-particle-burst" />
-                <div className="mem-tier-blob" style={{ background: `radial-gradient(circle, ${TIER_GLOW[tier.key]} 0%, transparent 70%)` }} />
+                <div className="mem-tier-blob" style={{ background: `radial-gradient(circle, ${TIER_GLOW[plan.key]} 0%, transparent 70%)` }} />
                 <div style={{ position: 'relative', zIndex: 2 }}>
-                  <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.2em', color: tier.color, margin: '0 0 0.4rem' }}>Membresía</p>
+                  <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.6rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.2em', color: plan.color, margin: '0 0 0.4rem' }}>MAKAY</p>
                   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '1rem' }}>
-                    <h3 style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '2.2rem', fontWeight: 700, color: '#fff', margin: 0, lineHeight: 1 }}>{tier.label}</h3>
+                    <h3 style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '2.2rem', fontWeight: 700, color: '#fff', margin: 0, lineHeight: 1 }}>{plan.name.replace('MAKAY ', '')}</h3>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <p style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '1.15rem', fontWeight: 700, color: tier.color, margin: 0, lineHeight: 1.15 }}>{tier.priceMonthly}</p>
-                      <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.62rem', color: `${tier.color}80`, margin: 0, fontWeight: 600 }}>{tier.priceQuarterly}</p>
+                      <p style={{ fontFamily: 'var(--font-playfair-display)', fontSize: '1.15rem', fontWeight: 700, color: plan.color, margin: 0, lineHeight: 1.15 }}>
+                        {plan.prices.mensual !== undefined ? `US$${plan.prices.mensual}/${tp('perMonth')}` : `US$${plan.prices.anual}/${tp('perYear')}`}
+                      </p>
+                      <p style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.62rem', color: `${plan.color}b0`, margin: 0, fontWeight: 600 }}>
+                        {plan.prices.mensual !== undefined ? tp('orYear', { price: plan.prices.anual ?? 0 }) : tp('oneTime')}
+                      </p>
                     </div>
                   </div>
+                  <p style={{ fontFamily: 'var(--font-playfair-display)', fontStyle: 'italic', fontSize: '0.95rem', color: 'rgba(255,255,255,0.8)', margin: '0.9rem 0 0' }}>«{tp(`plan.${plan.key}.tagline`)}»</p>
                 </div>
                 <div className="mem-tier-divider" />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.75rem', position: 'relative', zIndex: 2 }}>
-                  {tier.benefits.map(({ icon: Icon, text, included }) => (
-                    <div key={text} className="mem-benefit-item">
-                      <Icon size={14} color={tier.color} style={{ flexShrink: 0, marginTop: 3 }} />
-                      <span style={{
-                        fontFamily: 'var(--font-montserrat)', fontSize: '0.84rem', lineHeight: 1.5,
-                        color: included ? tier.color : 'rgba(255,255,255,0.76)',
-                        fontWeight: included ? 700 : 400,
-                        fontStyle: included ? 'italic' : 'normal',
-                      }}>{text}</span>
+                  {PLAN_BENEFIT_IDS.filter(id => planHasBenefit(plan, id)).map(id => (
+                    <div key={id} className="mem-benefit-item">
+                      <Check size={14} color={plan.color} style={{ flexShrink: 0, marginTop: 3 }} />
+                      <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.84rem', lineHeight: 1.5, color: 'rgba(255,255,255,0.76)' }}>
+                        {benefitValue(plan, id)}
+                      </span>
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', position: 'relative', zIndex: 2 }}>
-                  <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.85rem', fontWeight: 700, color: tier.color }}>Ver opciones</span>
-                  <ChevronRight size={14} color={tier.color} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', position: 'relative', zIndex: 2, marginTop: 'auto' }}>
+                  <span style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.85rem', fontWeight: 700, color: plan.color }}>{tp('choose', { name: plan.name.replace('MAKAY ', '') })}</span>
+                  <ChevronRight size={14} color={plan.color} />
                 </div>
               </button>
             ))}
           </div>
+          <p className="mem-head-reveal" style={{ fontFamily: 'var(--font-montserrat)', fontSize: '0.75rem', lineHeight: 1.6, color: 'rgba(255,255,255,0.45)', maxWidth: 820, margin: '2rem auto 0', textAlign: 'center' }}>
+            {tp('sharedNote')}
+          </p>
         </div>
       </section>
 

@@ -17,15 +17,16 @@ interface Ally {
   display_order: number;
 }
 
-const TIERS = ['bronze', 'silver', 'gold', 'vip'];
+const TIERS = ['escape', 'lifestyle', 'signature', 'bronze', 'silver', 'gold', 'vip'];
 const TIER_COLOR: Record<string, string> = {
   bronze: '#CD7F32', silver: '#A8A9AD', gold: '#D4AF37', vip: '#D4A574',
+  escape: '#6FA3A0', lifestyle: '#C9A27E', signature: '#B98D5E',
 };
 
 const EMPTY: Omit<Ally, 'id'> = {
   name: '', logo_url: '', description: '',
   discount_percent: 10, discount_code: '',
-  min_tier: 'bronze', active: true, display_order: 0,
+  min_tier: 'escape', active: true, display_order: 0,
 };
 
 export default function AdminAlliesPage() {

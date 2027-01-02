@@ -239,7 +239,8 @@
         "body": "No pudimos verificar tu pago. Escríbenos para resolverlo."
       },
       "refresh": "Actualizar estado"
-    }
+    },
+    "contactInfo": "Datos de contacto"
   },
   "admin": {
     "dashboard": "Panel de Administración",
@@ -1541,7 +1542,8 @@
       "duration": {
         "trimestral": "Trimestral",
         "semestral": "Semestral",
-        "anual": "Anual"
+        "anual": "Anual",
+        "mensual": "Mensual"
       },
       "balance": "Saldo Makay",
       "points": "Puntos",
@@ -1602,7 +1604,10 @@
         "bronze": "Bronce",
         "silver": "Plata",
         "gold": "Oro",
-        "vip": "VIP"
+        "vip": "VIP",
+        "escape": "Escape",
+        "lifestyle": "Lifestyle",
+        "signature": "Signature"
       }
     }
   },
@@ -1625,12 +1630,18 @@
       "bronzePerks": "Acceso completo al catálogo|Acceso anticipado|5% crédito de vuelta|Tarjeta QR de miembro",
       "silverPerks": "Beneficios Bronce|Boletos prioritarios a eventos|10% crédito de vuelta|Acceso al beach club",
       "goldPerks": "Beneficios Plata|Acceso VIP a eventos|15% crédito de vuelta|Estilista personal",
-      "desc": "Cada nivel desbloquea nuevos beneficios. Compra más, gana más, accede a eventos y colecciones exclusivas disponibles solo para miembros Makay.",
+      "desc": "Tres planes anuales para vivir el club frente al mar, también con los tuyos. Todos incluyen toldo estándar para 4, toallas, baños y duchas.",
       "joinNow": "Únete Ahora",
       "seeEvents": "Ver eventos",
       "cardLabel": "Tarjeta de Membresía",
       "allMembers": "Todos los miembros",
-      "fromSpend": "Desde ${amount} en compras"
+      "fromSpend": "Desde ${amount} en compras",
+      "escapeLabel": "MAKAY Escape",
+      "lifestyleLabel": "MAKAY Lifestyle",
+      "signatureLabel": "MAKAY Signature",
+      "escapePerks": "US$300 al año|36 días de playa al año|Hasta 12 días cedibles a invitados|20% en alimentos y bebidas elegibles|Credencial digital y reservas web",
+      "lifestylePerks": "US$480 al año|72 días de playa al año|Hasta 24 días cedibles a invitados|20% en alimentos y bebidas elegibles|Preventas|1 upgrade de ubicación al año",
+      "signaturePerks": "US$60 al mes o US$600 al año|Uso personal frecuente con reserva|36 días cedibles a invitados, aparte|20% en alimentos y bebidas elegibles|2 upgrades de ubicación al año|25% en estadías y vehículos MAKAY"
     }
   },
   "payments": {
@@ -2533,5 +2544,93 @@
     "suggestPay": "¿Cómo puedo pagar?",
     "disclaimer": "Asistente con IA. Puede cometer errores; valen los precios del checkout.",
     "privacy": "Privacidad"
+  },
+  "plans": {
+    "eyebrow": "Membresías MAKAY",
+    "title": "Una membresía. Tres formas de vivir MAKAY.",
+    "lede": "Para quien viene una vez al año, para quien regresa seguido y para quien hace de la playa su vida cotidiana. En los tres planes disfrutas personalmente y autorizas a tu gente.",
+    "sharedNote": "En los tres planes: toldo estándar para cuatro, toallas, baños y duchas habilitados. Un día equivale a una reserva para hasta cuatro personas. Primera línea, tipis, consumos y eventos especiales se contratan según sus condiciones.",
+    "perYear": "al año",
+    "perMonth": "al mes",
+    "orYear": "o US${price} por pago anual",
+    "oneTime": "Pago único · 12 meses",
+    "monthlyNote": "Compromiso de doce meses (US${total})",
+    "popular": "Más completa",
+    "choose": "Elegir {name}",
+    "seeAll": "Ver todos los planes",
+    "duration": {
+      "mensual": "Mensual",
+      "anual": "Anual"
+    },
+    "durationHint": {
+      "mensual": "1 mes por pago",
+      "anual": "12 meses"
+    },
+    "plan": {
+      "escape": {
+        "tagline": "Tu lugar en la isla, también para los tuyos.",
+        "profile": "Vacaciones y familia en la isla"
+      },
+      "lifestyle": {
+        "tagline": "Cada regreso, una nueva razón para quedarte.",
+        "profile": "Viajes frecuentes y escapadas"
+      },
+      "signature": {
+        "tagline": "La vida de club, frente al mar.",
+        "profile": "La experiencia más completa de club"
+      }
+    },
+    "benefit": {
+      "beachDays": {
+        "title": "Tu día de playa",
+        "value": "{days} días al año",
+        "valueUnlimited": "Uso personal frecuente con reserva"
+      },
+      "guestDays": {
+        "title": "Días para tu gente",
+        "value": "Hasta {guest} días cedibles",
+        "valueSeparate": "{guest} días cedibles adicionales"
+      },
+      "fnb": {
+        "title": "Alimentos y bebidas",
+        "value": "{pct}% en alimentos y bebidas elegibles"
+      },
+      "awning": {
+        "title": "Toldo para cuatro",
+        "value": "Toldo estándar, toallas, baños y duchas"
+      },
+      "digital": {
+        "title": "Credencial digital",
+        "value": "Reservas y autorizaciones desde tu perfil"
+      },
+      "allies": {
+        "title": "Aliados y agenda",
+        "value": "Aliados activos y agenda del club"
+      },
+      "welcome": {
+        "title": "Bienvenida",
+        "value": "Bienvenida de miembro en tu primera visita"
+      },
+      "presales": {
+        "title": "Preventas",
+        "value": "Preventas y preferencias registradas"
+      },
+      "upgrades": {
+        "title": "Mejor ubicación",
+        "value": "{upgrades, plural, one {# mejora de ubicación al año} other {# mejoras de ubicación al año}}"
+      },
+      "concierge": {
+        "title": "Atención personal",
+        "value": "Coordinamos tus visitas, celebraciones y estadías"
+      },
+      "stays": {
+        "title": "Hospedajes MAKAY",
+        "value": "{stays}% en hospedajes MAKAY"
+      },
+      "vehicles": {
+        "title": "Vehículos MAKAY",
+        "value": "{vehicles}% en alquiler de vehículos MAKAY"
+      }
+    }
   }
 }

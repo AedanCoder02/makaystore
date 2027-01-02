@@ -20,7 +20,7 @@ const COPY = {
     shop:        'Ver colección',
     explorer:    'Acceso comunitario al catálogo Makay.',
     free:        'Sin membresía activa.',
-    durationLabels: { trimestral: '3 meses', semestral: '6 meses', anual: '1 año' } as Record<string, string>,
+    durationLabels: { mensual: '1 mes', trimestral: '3 meses', semestral: '6 meses', anual: '1 año' } as Record<string, string>,
   },
   en: {
     verified:    'Verified by Makay Beach Club',
@@ -36,7 +36,7 @@ const COPY = {
     shop:        'Shop the Collection',
     explorer:    'Community access to the Makay catalogue.',
     free:        'No active membership.',
-    durationLabels: { trimestral: '3 months', semestral: '6 months', anual: '1 year' } as Record<string, string>,
+    durationLabels: { mensual: '1 month', trimestral: '3 months', semestral: '6 months', anual: '1 year' } as Record<string, string>,
   },
 };
 
@@ -48,9 +48,34 @@ const TIER_META: Record<string, { labelEs: string; labelEn: string; color: strin
   silver: { labelEs: 'Plata',     labelEn: 'Silver',    color: '#8C9BAC', rank: 2 },
   gold:   { labelEs: 'Oro',       labelEn: 'Gold',      color: '#C8A42A', rank: 3 },
   vip:    { labelEs: 'VIP',       labelEn: 'VIP',       color: '#D4A574', rank: 4 },
+  escape:    { labelEs: 'MAKAY Escape',    labelEn: 'MAKAY Escape',    color: '#6FA3A0', rank: 1 },
+  lifestyle: { labelEs: 'MAKAY Lifestyle', labelEn: 'MAKAY Lifestyle', color: '#C9A27E', rank: 2 },
+  signature: { labelEs: 'MAKAY Signature', labelEn: 'MAKAY Signature', color: '#B98D5E', rank: 3 },
 };
 
 const BENEFITS_ES: Record<string, string[]> = {
+  escape: [
+    '36 días de playa al año (hasta 12 cedibles a invitados)',
+    'Toldo estándar para 4, toallas, baños y duchas',
+    '20% en alimentos y bebidas elegibles',
+    'Credencial digital y reservas web',
+    'Aliados activos y agenda del club',
+  ],
+  lifestyle: [
+    '72 días de playa al año (hasta 24 cedibles a invitados)',
+    'Toldo estándar para 4, toallas, baños y duchas',
+    '20% en alimentos y bebidas elegibles',
+    'Preventas y preferencias guardadas',
+    '1 upgrade de ubicación al año',
+  ],
+  signature: [
+    'Uso personal frecuente con reserva',
+    '36 días cedibles a invitados, aparte',
+    '20% en alimentos y bebidas elegibles',
+    'Atención personalizada, reservas y preventas anticipadas',
+    '2 upgrades de ubicación al año',
+    '25% en estadías y vehículos MAKAY',
+  ],
   bronze: [
     '10% de descuento en todos los productos y servicios',
     'Priority Access: reservas prioritarias en fechas especiales',
@@ -89,6 +114,28 @@ const BENEFITS_ES: Record<string, string[]> = {
 };
 
 const BENEFITS_EN: Record<string, string[]> = {
+  escape: [
+    '36 beach days a year (up to 12 transferable to guests)',
+    'Standard awning for 4, towels, restrooms and showers',
+    '20% off eligible food and drinks',
+    'Digital credential and web reservations',
+    'Active partners and club agenda',
+  ],
+  lifestyle: [
+    '72 beach days a year (up to 24 transferable to guests)',
+    'Standard awning for 4, towels, restrooms and showers',
+    '20% off eligible food and drinks',
+    'Presales and saved preferences',
+    '1 location upgrade per year',
+  ],
+  signature: [
+    'Frequent personal use with a reservation',
+    '36 separate guest days',
+    '20% off eligible food and drinks',
+    'Personal attention, early reservations and presales',
+    '2 location upgrades per year',
+    '25% off MAKAY stays and vehicles',
+  ],
   bronze: [
     '10% discount on all products and services',
     'Priority Access: priority reservations for special dates',

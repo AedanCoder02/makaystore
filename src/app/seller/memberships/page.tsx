@@ -5,9 +5,10 @@ import { useState, useEffect } from 'react';
 import { Crown, Check, Users, AlertTriangle } from 'lucide-react';
 
 interface Client { id: string; name: string; email: string; tier?: string }
-interface Tier { key: string; label: string; price: number; description: string; color: string }
+interface Tier { key: string; label: string; price: number; description: string; color: string; duration?: string }
 
 const TIER_COLOR: Record<string, string> = {
+  escape: '#6FA3A0', lifestyle: '#C9A27E', signature: '#B98D5E',
   bronze: '#CD7F32', silver: '#A8A9AD', gold: '#D4AF37', vip: '#D4A574', free: '#A89080',
 };
 
@@ -53,6 +54,7 @@ export default function SellerMembershipsPage() {
           payment_method: payment,
           notes,
           price: tier?.price,
+          duration: tier?.duration,
         }),
       });
       if (!res.ok) throw new Error((await res.json()).error);

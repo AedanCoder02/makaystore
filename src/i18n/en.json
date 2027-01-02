@@ -239,7 +239,8 @@
         "body": "We couldn't verify your payment. Message us to sort it out."
       },
       "refresh": "Refresh status"
-    }
+    },
+    "contactInfo": "Contact information"
   },
   "admin": {
     "dashboard": "Admin Dashboard",
@@ -1541,7 +1542,8 @@
       "duration": {
         "trimestral": "Quarterly",
         "semestral": "Semi-annual",
-        "anual": "Annual"
+        "anual": "Annual",
+        "mensual": "Monthly"
       },
       "balance": "Makay balance",
       "points": "Points",
@@ -1602,7 +1604,10 @@
         "bronze": "Bronze",
         "silver": "Silver",
         "gold": "Gold",
-        "vip": "VIP"
+        "vip": "VIP",
+        "escape": "Escape",
+        "lifestyle": "Lifestyle",
+        "signature": "Signature"
       }
     }
   },
@@ -1625,12 +1630,18 @@
       "bronzePerks": "Full catalog access|Early drop access|5% credit back|Member QR card",
       "silverPerks": "Bronze perks|Priority event tickets|10% credit back|Beach club access",
       "goldPerks": "Silver perks|VIP event access|15% credit back|Personal stylist",
-      "desc": "Every tier unlocks new benefits. Shop more, earn more, access exclusive events and collections only available to Makay members.",
+      "desc": "Three yearly plans to live the beach club, with your people too. All include a standard awning for 4, towels, restrooms and showers.",
       "joinNow": "Join Now",
       "seeEvents": "See events",
       "cardLabel": "Membership Card",
       "allMembers": "All members",
-      "fromSpend": "From ${amount} total spend"
+      "fromSpend": "From ${amount} total spend",
+      "escapeLabel": "MAKAY Escape",
+      "lifestyleLabel": "MAKAY Lifestyle",
+      "signatureLabel": "MAKAY Signature",
+      "escapePerks": "US$300 per year|36 beach days a year|Up to 12 days transferable to guests|20% off eligible food and drinks|Digital credential and web reservations",
+      "lifestylePerks": "US$480 per year|72 beach days a year|Up to 24 days transferable to guests|20% off eligible food and drinks|Presales|1 location upgrade per year",
+      "signaturePerks": "US$60 per month or US$600 per year|Frequent personal use with a reservation|36 separate guest days|20% off eligible food and drinks|2 location upgrades per year|25% off MAKAY stays and vehicles"
     }
   },
   "payments": {
@@ -2533,5 +2544,93 @@
     "suggestPay": "How can I pay?",
     "disclaimer": "AI assistant. It can make mistakes; checkout prices apply.",
     "privacy": "Privacy"
+  },
+  "plans": {
+    "eyebrow": "MAKAY Memberships",
+    "title": "One membership. Three ways to live MAKAY.",
+    "lede": "For those who come once a year, those who keep coming back and those who make the beach part of everyday life. Every plan is yours to enjoy and to share with your people.",
+    "sharedNote": "All three plans include a standard awning for four, towels, restrooms and showers. One day is one reservation for up to four people. Front row, tipis, food and drinks and special events are booked under their own terms.",
+    "perYear": "per year",
+    "perMonth": "per month",
+    "orYear": "or US${price} paid yearly",
+    "oneTime": "Single payment · 12 months",
+    "monthlyNote": "Twelve-month commitment (US${total})",
+    "popular": "Most complete",
+    "choose": "Choose {name}",
+    "seeAll": "See all plans",
+    "duration": {
+      "mensual": "Monthly",
+      "anual": "Yearly"
+    },
+    "durationHint": {
+      "mensual": "1 month per payment",
+      "anual": "12 months"
+    },
+    "plan": {
+      "escape": {
+        "tagline": "Your place on the island, for your people too.",
+        "profile": "Holidays and family on the island"
+      },
+      "lifestyle": {
+        "tagline": "Every return, a new reason to stay.",
+        "profile": "Frequent trips and getaways"
+      },
+      "signature": {
+        "tagline": "Club life, by the sea.",
+        "profile": "The most complete club experience"
+      }
+    },
+    "benefit": {
+      "beachDays": {
+        "title": "Your beach day",
+        "value": "{days} days a year",
+        "valueUnlimited": "Frequent personal use with a reservation"
+      },
+      "guestDays": {
+        "title": "Days for your people",
+        "value": "Up to {guest} days to share",
+        "valueSeparate": "{guest} extra days to share"
+      },
+      "fnb": {
+        "title": "Food and drinks",
+        "value": "{pct}% off eligible food and drinks"
+      },
+      "awning": {
+        "title": "Awning for four",
+        "value": "Standard awning, towels, restrooms and showers"
+      },
+      "digital": {
+        "title": "Digital pass",
+        "value": "Bookings and guest passes from your profile"
+      },
+      "allies": {
+        "title": "Partners and calendar",
+        "value": "Active partners and the club calendar"
+      },
+      "welcome": {
+        "title": "Welcome",
+        "value": "Member welcome on your first visit"
+      },
+      "presales": {
+        "title": "Presales",
+        "value": "Presales and saved preferences"
+      },
+      "upgrades": {
+        "title": "Better spot",
+        "value": "{upgrades, plural, one {# location upgrade a year} other {# location upgrades a year}}"
+      },
+      "concierge": {
+        "title": "Personal service",
+        "value": "We coordinate your visits, celebrations and stays"
+      },
+      "stays": {
+        "title": "MAKAY stays",
+        "value": "{stays}% off MAKAY stays"
+      },
+      "vehicles": {
+        "title": "MAKAY vehicles",
+        "value": "{vehicles}% off MAKAY vehicle rental"
+      }
+    }
   }
 }

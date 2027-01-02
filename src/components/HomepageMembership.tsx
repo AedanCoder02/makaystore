@@ -7,15 +7,17 @@ import { Award, Star, ShoppingBag, Check } from 'lucide-react';
 import { useSiteContent } from '@/components/providers/SiteContentProvider';
 
 const DEFAULT_IMAGES = {
-  bronze: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025011_3811970f-3e59-49fb-9c36-e9d66f33d8ad.png',
-  silver: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025018_a90c7985-632b-45b3-af61-3982b4a580e6.png',
-  gold:   'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025024_d50b049e-ae8b-481e-a3d8-e015ab48c01c.png',
+  escape: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025011_3811970f-3e59-49fb-9c36-e9d66f33d8ad.png',
+  lifestyle: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025018_a90c7985-632b-45b3-af61-3982b4a580e6.png',
+  signature: 'https://d8j0ntlcm91z4.cloudfront.net/user_3EB2I1ekVpQy4uJr8950nm5Jt41/hf_20260719_025024_d50b049e-ae8b-481e-a3d8-e015ab48c01c.png',
 };
-const TIER_COLORS = { bronze: '#CD7F32', silver: '#A8A9AD', gold: '#D4AF37' };
-const TIER_ICONS  = { bronze: Award, silver: Star, gold: Star };
+const TIER_COLORS = { escape: '#CD7F32', lifestyle: '#A8A9AD', signature: '#D4AF37' };
+const TIER_ICONS  = { escape: Award, lifestyle: Star, signature: Star };
 
-type TierKey = 'bronze' | 'silver' | 'gold';
-const TIERS: TierKey[] = ['bronze', 'silver', 'gold'];
+type TierKey = 'escape' | 'lifestyle' | 'signature';
+const TIERS: TierKey[] = ['escape', 'lifestyle', 'signature'];
+/** Studio images uploaded for the earlier tiers keep showing until new ones are set. */
+const LEGACY_KEY: Record<TierKey, string> = { escape: 'bronze', lifestyle: 'silver', signature: 'gold' };
 
 interface TierData {
   label: string;
@@ -26,7 +28,7 @@ interface TierData {
 
 export default function HomepageMembership() {
   const t = useTranslations('homepage.membership');
-  const [active, setActive] = useState<TierKey>('bronze');
+  const [active, setActive] = useState<TierKey>('escape');
   const [imgKey, setImgKey] = useState(0);
   const { text, get } = useSiteContent();
 
@@ -39,7 +41,7 @@ export default function HomepageMembership() {
   function getTierData(key: TierKey): TierData {
     const k = (f: string) => `page:memberships:content:${key}_${f}`;
     const label = text(k('label'), t(`${key}Label` as any));
-    const imageUrl = get(k('image')) || DEFAULT_IMAGES[key];
+    const imageUrl = get(k('image')) || get(`page:memberships:content:${LEGACY_KEY[key]}_image`) || DEFAULT_IMAGES[key];
     const perksRaw = text(k('perks'), t(`${key}Perks` as any));
     const perks = perksRaw.split(/\n|\|/).map((s: string) => s.trim()).filter(Boolean);
     return { label, image: imageUrl, perks, productHref: `/products/membership-${key}` };

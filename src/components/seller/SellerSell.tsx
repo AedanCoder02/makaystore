@@ -5,6 +5,8 @@ import { Search, Plus, Minus, Trash2, ShoppingBag, Check, Tag, Truck, User, Help
 import { useTranslations } from 'next-intl';
 import { useTutorialStore } from '@/stores/tutorialStore';
 import { useTutorialOverlay } from '@/hooks/useTutorialOverlay';
+import { membershipPrice } from '@/lib/pricing';
+import { PLAN_BY_PRODUCT } from '@/lib/membershipPlans';
 
 interface Client {
   id: string;
@@ -55,13 +57,7 @@ function compressImage(file: File, maxPx = 800, quality = 0.6): Promise<string> 
   });
 }
 
-const MEMBERSHIP_MONTHLY: Record<string, number> = {
-  'membership-bronze': 50,
-  'membership-silver': 100,
-  'membership-gold':   150,
-};
-const DURATION_MONTHS: Record<string, number> = { trimestral: 3, semestral: 6, anual: 12 };
-const DURATION_LABELS_ES: Record<string, string> = { trimestral: '3 meses', semestral: '6 meses', anual: '1 año' };
+const DURATION_LABELS_ES: Record<string, string> = { mensual: 'Mensual (1 mes)', anual: 'Anual (12 meses)' };
 
 type Step = 'client' | 'products' | 'checkout' | 'done';
 
@@ -139,9 +135,7 @@ export default function SellerSell({ products }: { products: Product[] }) {
   );
 
   const addToCart = (p: Product, duration?: string) => {
-    const price = duration && MEMBERSHIP_MONTHLY[p.id]
-      ? MEMBERSHIP_MONTHLY[p.id] * (DURATION_MONTHS[duration] ?? 12)
-      : p.price;
+    const price = (duration ? membershipPrice(p.id, duration) : null) ?? p.price;
     setCart(c => {
       const existing = c.find(i => i.id === p.id);
       if (existing) return c.map(i => i.id === p.id ? { ...i, qty: i.qty + 1 } : i);
@@ -150,8 +144,11 @@ export default function SellerSell({ products }: { products: Product[] }) {
   };
 
   const handleAddProduct = (p: Product) => {
-    if (p.id.startsWith('membership-')) {
+    const plan = PLAN_BY_PRODUCT[p.id];
+    if (plan && Object.keys(plan.prices).length > 1) {
       setDurationPicker(p);
+    } else if (plan) {
+      addToCart(p, plan.defaultDuration);
     } else {
       addToCart(p);
     }
@@ -347,7 +344,7 @@ export default function SellerSell({ products }: { products: Product[] }) {
             <h3 className="seller-modal-title">{durationPicker.title}</h3>
             <p className="seller-modal-sub">Selecciona la duración de la membresía</p>
             <div className="membership-duration-selector">
-              {(['trimestral', 'semestral', 'anual'] as const).map(d => (
+              {(['mensual', 'anual'] as const).filter(d => PLAN_BY_PRODUCT[durationPicker.id]?.prices[d] !== undefined).map(d => (
                 <button
                   key={d}
                   type="button"
@@ -356,7 +353,7 @@ export default function SellerSell({ products }: { products: Product[] }) {
                 >
                   {DURATION_LABELS_ES[d]}
                   <span className="duration-price">
-                    ${((MEMBERSHIP_MONTHLY[durationPicker.id] ?? 0) * DURATION_MONTHS[d]).toFixed(0)}
+                    ${(membershipPrice(durationPicker.id, d) ?? 0).toFixed(0)}
                   </span>
                 </button>
               ))}

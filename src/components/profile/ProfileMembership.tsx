@@ -8,7 +8,11 @@ import {
   Sparkles, ArrowRight, Copy, Check, AlertTriangle, Wallet, Coins, CalendarDays,
 } from 'lucide-react';
 import { CardCanvas, type CardLayout, type CardColors } from '@/components/CardDesigner';
-import { MEMBERSHIP_MONTHLY } from '@/lib/pricing';
+import {
+  MEMBERSHIP_PLANS, PLAN_BENEFIT_IDS, BENEFIT_MIN_PLAN, planForTier, planHasBenefit, planEntryPrice,
+  type PlanBenefitId,
+} from '@/lib/membershipPlans';
+import { usePlanCopy } from '@/components/membership/usePlanCopy';
 import '@/styles/profile-membership.css';
 
 export interface MembershipStatus {
@@ -39,32 +43,14 @@ export const TIER_STYLE: Record<string, { color: string; glow: string; deep: str
   silver: { color: '#B9BABE', glow: '#E4E6EA', deep: '#1c1f24' },
   gold:   { color: '#D4AF37', glow: '#F3D36B', deep: '#2a210a' },
   vip:    { color: '#D4A574', glow: '#F0C9A0', deep: '#2b1d14' },
+  ...Object.fromEntries(MEMBERSHIP_PLANS.map(p => [p.key, { color: p.color, glow: p.glow, deep: p.deep }])),
 };
 
-type BenefitId = 'discount' | 'priority' | 'exclusive' | 'planner' | 'transferable' | 'awning' | 'sports' | 'allies';
-
-const BENEFIT_ICON: Record<BenefitId, typeof Percent> = {
-  discount: Percent, priority: Star, exclusive: Lock, planner: CalendarCheck,
-  transferable: Users, awning: Umbrella, sports: Trophy, allies: Tag,
+const BENEFIT_ICON: Record<PlanBenefitId, typeof Percent> = {
+  beachDays: CalendarCheck, guestDays: Users, fnb: Percent, awning: Umbrella, digital: Sparkles,
+  allies: Tag, welcome: Star, presales: Lock, upgrades: Trophy, concierge: Crown,
+  stays: CalendarDays, vehicles: ArrowRight,
 };
-
-const ALL_BENEFITS: BenefitId[] = ['discount', 'priority', 'exclusive', 'planner', 'transferable', 'awning', 'sports', 'allies'];
-
-/** Benefits per tier, matching the membership page (each tier includes the one below). */
-const TIER_BENEFITS: Record<string, BenefitId[]> = {
-  bronze: ['discount', 'priority', 'exclusive', 'planner', 'transferable'],
-  silver: ['discount', 'priority', 'exclusive', 'planner', 'transferable', 'awning'],
-  gold:   ALL_BENEFITS,
-  vip:    ALL_BENEFITS,
-};
-
-/** Lowest tier that includes a benefit, shown on locked tiles. */
-const BENEFIT_MIN_TIER: Record<BenefitId, string> = {
-  discount: 'bronze', priority: 'bronze', exclusive: 'bronze', planner: 'bronze', transferable: 'bronze',
-  awning: 'silver', sports: 'gold', allies: 'gold',
-};
-
-const PLAN_TIERS = ['bronze', 'silver', 'gold'] as const;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -234,7 +220,7 @@ export function MembershipHero(props: {
   const cta =
     state === 'none' ? { href: '/membership#benefits', label: t('ctaJoin') }
     : state === 'expired' || state === 'expiring' ? { href: '/membership#benefits', label: t('ctaRenew') }
-    : tierKey !== 'gold' && tierKey !== 'vip' ? { href: '/membership#benefits', label: t('ctaUpgrade') }
+    : planForTier(tierKey)?.key !== 'signature' ? { href: '/membership#benefits', label: t('ctaUpgrade') }
     : null;
 
   return (
@@ -327,8 +313,10 @@ export function MembershipHero(props: {
 export function MembershipBenefits({ status, ptsPerDollar }: { status: MembershipStatus; ptsPerDollar: number }) {
   const t = useTranslations('profile.membership');
   const ref = useRef<HTMLElement>(null);
+  const { t: tp, benefitTitle, benefitValue } = usePlanCopy();
   const activeTier = status.active ? status.tier : 'free';
-  const unlocked = new Set(TIER_BENEFITS[activeTier] ?? []);
+  const plan = planForTier(activeTier);
+  const unlocked = new Set(plan ? PLAN_BENEFIT_IDS.filter(id => planHasBenefit(plan, id)) : []);
   const color = (TIER_STYLE[activeTier] ?? TIER_STYLE.free).color;
   useReveal(ref, [activeTier]);
 
@@ -345,21 +333,22 @@ export function MembershipBenefits({ status, ptsPerDollar }: { status: Membershi
       </header>
 
       <div className="pm-benefit-grid">
-        {ALL_BENEFITS.map(id => {
+        {PLAN_BENEFIT_IDS.map(id => {
           const Icon = BENEFIT_ICON[id];
           const on = unlocked.has(id);
           return (
             <div key={id} className={`pm-benefit${on ? '' : ' pm-benefit--locked'}`} data-reveal>
               <div className="pm-benefit-icon">{on ? <Icon size={18} /> : <Lock size={16} />}</div>
-              <p className="pm-benefit-title">{t(`benefit.${id}.title`)}</p>
+              <p className="pm-benefit-title">{benefitTitle(id)}</p>
               <p className="pm-benefit-detail">
-                {on ? t(`benefit.${id}.detail`) : t('unlocksWith', { tier: t(`tier.${BENEFIT_MIN_TIER[id]}` as 'tier.bronze') })}
+                {on && plan ? benefitValue(plan, id) : t('unlocksWith', { tier: t(`tier.${BENEFIT_MIN_PLAN[id]}`) })}
               </p>
             </div>
           );
         })}
       </div>
 
+      <p className="pm-points-note" data-reveal>{tp('sharedNote')}</p>
       <p className="pm-points-note" data-reveal><Coins size={14} /> {t('pointsNote', { pts: ptsPerDollar })}</p>
     </section>
   );
@@ -424,6 +413,7 @@ export function MembershipAllies({ allies }: { allies: Ally[] }) {
 
 export function MembershipPlans() {
   const t = useTranslations('profile.membership');
+  const { t: tp } = usePlanCopy();
   const ref = useRef<HTMLElement>(null);
   useReveal(ref, []);
   return (
@@ -435,13 +425,14 @@ export function MembershipPlans() {
         </div>
       </header>
       <div className="pm-plan-grid">
-        {PLAN_TIERS.map(tier => {
-          const s = TIER_STYLE[tier];
+        {MEMBERSHIP_PLANS.map(plan => {
+          const s = TIER_STYLE[plan.key];
+          const entry = planEntryPrice(plan);
           return (
-            <a key={tier} href="/membership#benefits" className={`pm-plan pm-plan--${tier}`} style={{ '--tier': s.color, '--tier-deep': s.deep } as CSSProperties} data-reveal>
-              <span className="pm-plan-name">{t(`tier.${tier}`)}</span>
-              <span className="pm-plan-price">${MEMBERSHIP_MONTHLY[`membership-${tier}`]}<small>{t('perMonth')}</small></span>
-              <span className="pm-plan-count">{t('plansBenefits', { count: TIER_BENEFITS[tier].length })}</span>
+            <a key={plan.key} href={`/products/${plan.productId}`} className={`pm-plan pm-plan--${plan.key}`} style={{ '--tier': s.color, '--tier-deep': s.deep } as CSSProperties} data-reveal>
+              <span className="pm-plan-name">{plan.name}</span>
+              <span className="pm-plan-price">${entry.price}<small>{entry.duration === 'mensual' ? tp('perMonth') : tp('perYear')}</small></span>
+              <span className="pm-plan-count">{tp(`plan.${plan.key}.tagline`)}</span>
               <ArrowRight size={16} className="pm-plan-arrow" />
             </a>
           );

@@ -10,6 +10,7 @@ interface Props {
   shippingCost: number;
   discount?: number;
   discountPercent?: number;
+  showShipping?: boolean;
 }
 
 export default function OrderSummaryCheckout({
@@ -18,6 +19,7 @@ export default function OrderSummaryCheckout({
   shippingCost,
   discount = 0,
   discountPercent = 0,
+  showShipping = true,
 }: Props) {
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const finalTotal = totalPrice - discount + shippingCost;
@@ -51,10 +53,12 @@ export default function OrderSummaryCheckout({
         </div>
       )}
 
-      <div className="summary-row">
-        <span>{t('shippingCost')}</span>
-        <span>${shippingCost.toFixed(2)}</span>
-      </div>
+      {showShipping && (
+        <div className="summary-row">
+          <span>{t('shippingCost')}</span>
+          <span>${shippingCost.toFixed(2)}</span>
+        </div>
+      )}
 
       <div className="summary-row total">
         <span>{t('total')}</span>

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { STORE_LOCATION } from '@/lib/location';
+import { ensureMembershipProducts } from '@/lib/membership';
 
 export const revalidate = 60;
 
 export async function GET() {
   try {
+    await ensureMembershipProducts().catch(e => console.error('[/api/products] membership products', e?.message));
     const rows = await sql`
       SELECT
         p.id, p.title, p.description, p.category, p.variants, p.sku, p.status,
