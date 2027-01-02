@@ -52,6 +52,11 @@ export const MEMBERSHIP_PLANS: MembershipPlan[] = [
   },
 ];
 
+/** MAKAY Signature paid yearly gets 3 extra months at no extra cost. */
+export function freeMonths(tier: string, duration: string): number {
+  return tier === 'signature' && duration === 'anual' ? 3 : 0;
+}
+
 export const PLAN_BY_KEY: Record<string, MembershipPlan> = Object.fromEntries(MEMBERSHIP_PLANS.map(p => [p.key, p]));
 export const PLAN_BY_PRODUCT: Record<string, MembershipPlan> = Object.fromEntries(MEMBERSHIP_PLANS.map(p => [p.productId, p]));
 

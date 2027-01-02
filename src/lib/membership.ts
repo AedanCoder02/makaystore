@@ -1,6 +1,6 @@
 import sql from '@/lib/db';
 import { MEMBERSHIP_DURATION_MONTHS } from '@/lib/pricing';
-import { MEMBERSHIP_PLANS, planEntryPrice } from '@/lib/membershipPlans';
+import { MEMBERSHIP_PLANS, planEntryPrice, freeMonths } from '@/lib/membershipPlans';
 import { STORE_LOCATION } from '@/lib/location';
 
 /**
@@ -84,8 +84,8 @@ export function ensureMembershipSchema(): Promise<void> {
  */
 export async function activateMembership(clerkId: string, tier: string, duration: string): Promise<Date> {
   if (!isPaidTier(tier)) throw new Error(`Invalid membership tier: ${tier}`);
-  const months = MEMBERSHIP_DURATION_MONTHS[duration] ?? 12;
   const durationKey = MEMBERSHIP_DURATION_MONTHS[duration] ? duration : 'anual';
+  const months = (MEMBERSHIP_DURATION_MONTHS[duration] ?? 12) + freeMonths(tier, durationKey);
   await ensureMembershipSchema();
 
   const rows = await sql`
