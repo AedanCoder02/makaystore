@@ -38,6 +38,22 @@ export function ensureReservationSchema(): Promise<void> {
       await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS total_price NUMERIC`;
       await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS has_extra_addon BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS order_id TEXT`;
+      // Customer data the restaurant system requires, and the link with its reservation.
+      await sql`
+        ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS document            TEXT,
+          ADD COLUMN IF NOT EXISTS address             TEXT,
+          ADD COLUMN IF NOT EXISTS reserva_externa_id  TEXT,
+          ADD COLUMN IF NOT EXISTS api_reserva_id      TEXT,
+          ADD COLUMN IF NOT EXISTS api_documentno      TEXT,
+          ADD COLUMN IF NOT EXISTS external_status     TEXT,
+          ADD COLUMN IF NOT EXISTS sync_status         TEXT,
+          ADD COLUMN IF NOT EXISTS sync_attempts       INT NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS sync_error          TEXT,
+          ADD COLUMN IF NOT EXISTS api_payload         JSONB,
+          ADD COLUMN IF NOT EXISTS api_response        JSONB,
+          ADD COLUMN IF NOT EXISTS synced_at           TIMESTAMPTZ
+      `;
     })().catch(err => {
       schemaReady = null;
       throw err;

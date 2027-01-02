@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { ensureReservationSchema } from '@/lib/reservationPayments';
 import { ensurePaymentSchema, parseJsonArray } from '@/lib/payments';
+import { cancelInRestaurant } from '@/lib/restaurantReservations';
 
 export async function GET(req: NextRequest) {
   const gate = await requireAccess('staff');
@@ -55,6 +56,11 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
+    // A reservation the restaurant already holds is cancelled there first, so both systems agree.
+    if (status === 'cancelled') {
+      const r = await cancelInRestaurant(Number(id), 'Cancelada por Makay');
+      if (!r.ok) return NextResponse.json({ error: `No se pudo cancelar en el restaurante: ${r.error}` }, { status: 502 });
+    }
     await sql`UPDATE reservations SET status = ${status} WHERE id = ${Number(id)}`;
     return NextResponse.json({ ok: true });
   } catch (e: any) {
